@@ -368,7 +368,16 @@
         <p class="guide-text">사이트 공지사항, 술 카탈로그, 회원 및 게시글을 한곳에서 관리합니다.</p>
       </div>
     </div>
-
+<!-- ⚠️ 사이트 전체 초기화 (NEWCLEAR) 구역 -->
+<div class="admin-danger-zone" style="margin-top: 28px; padding: 20px; border: 2px solid #ef4444; border-radius: 12px; background: rgba(239, 68, 68, 0.08);">
+  <h3 style="color: #ef4444; margin: 0 0 8px 0; font-size: 16px;">☢️ 위험 구역: 사이트 전체 초기화 (NEWCLEAR)</h3>
+  <p style="font-size: 13px; color: #9ca3af; margin: 0 0 14px 0; line-height: 1.5;">
+    생성된 모든 일반 계정, 게시글(피드), 관리자가 추가/삭제한 주류 목록, 개인 술장 및 친구 데이터를 영구 삭제하고 사이트를 최초 배포 상태로 되돌립니다.
+  </p>
+  <button type="button" id="btn-open-newclear" style="background: #dc2626; color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; letter-spacing: 0.5px;">
+    ☢️ NEWCLEAR (전체 초기화)
+  </button>
+</div>
     <div class="admin-stats-grid">
       <div class="admin-stat-card">
         <span>👥 전체 가입 회원</span>
@@ -435,10 +444,10 @@
     });
   }
 
-  // 2. 술 카테고리별 인기 20종 데이터 (이름 + 도수 + 사진 경로 + 설명)
+  // 2. 술 카테고리별 인기 30종 데이터 (이름 + 도수 + 사진 경로 + 설명)
   const liquorData = {
     vodka: {
-      title: '보드카 인기 20종',
+      title: '보드카 인기 30종',
       fallbackImg: 'my vodka.png',
       items: [
         { id: 'v1', name: '앱솔루트 보드카', abv: '40%', img: 'images/vodka_absolut.png', desc: '스웨덴 대표 밀 보드카, 깔끔하고 순수한 맛' },
@@ -474,7 +483,7 @@
       ]
     },
     rum: {
-      title: '럼 인기 20종',
+      title: '럼 인기 30종',
       fallbackImg: 'my rum.png',
       items: [
         { id: 'r1', name: '바카디 카르타 블랑카', abv: '40%', img: 'images/rum_bacardi.png', desc: '모히토·다이키리의 정석, 가장 대중적인 화이트 럼' },
@@ -510,7 +519,7 @@
       ]
     },
     gin: {
-      title: '진 인기 20종',
+      title: '진 인기 30종',
       fallbackImg: 'my gin.png',
       items: [
         { id: 'g1', name: '봄베이 사파이어', abv: '40%', img: 'images/gin_bombay.png', desc: '10가지 허브 향이 조화롭고 화사한 런던 드라이 진' },
@@ -546,7 +555,7 @@
       ]
     },
     tequila: {
-      title: '데킬라 인기 20종',
+      title: '데킬라 인기 30종',
       fallbackImg: 'my tequila.png',
       items: [
         { id: 't1', name: '호세 쿠엘보 에스페샬 실버', abv: '40%', img: 'images/tequila_jose_silver.png', desc: '칵테일 베이스로 가장 대중적인 실버 데킬라' },
@@ -582,7 +591,7 @@
       ]
     },
     whiskey: {
-      title: '위스키 인기 20종',
+      title: '위스키 인기 30종',
       fallbackImg: 'my whiskey.png',
       items: [
         { id: 'w1', name: '잭 다니엘스 올드 넘버 7', abv: '40%', img: 'images/whiskey_jack.png', desc: '콜라와 환상 궁합을 자랑하는 대표 테네시 위스키' },
@@ -618,7 +627,7 @@
       ]
     },
     brandy: {
-      title: '브랜디 인기 20종',
+      title: '브랜디 인기 30종',
       fallbackImg: 'my Brandy.png',
       items: [
         { id: 'b1', name: '헤네시 V.S', abv: '40%', img: 'images/brandy_hennessy_vs.png', desc: '전 세계 코냑 판매 1위, 묵직하고 힘 있는 과일·오크 풍미' },
@@ -654,7 +663,7 @@
       ]
     },
     liqueur: {
-      title: '리큐르 인기 20종',
+      title: '리큐르 인기 30종',
       fallbackImg: 'my Liqueur.png',
       items: [
         { id: 'l1', name: '깔루아 (Kahlúa)', abv: '16%', img: 'images/liq_kahlua.png', desc: '진한 커피와 바닐라 향으로 깔루아 밀크에 쓰이는 리큐르' },
@@ -3926,6 +3935,89 @@
     if (typeof isAdmin === 'function' && isAdmin()) {
       renderAdminRecoveryCard();
     }
+  })();
+</script>
+<!-- NEWCLEAR 확인 경고 모달 -->
+<div id="newclear-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #1f2937; border: 2px solid #ef4444; border-radius: 14px; max-width: 440px; width: 100%; padding: 24px; color: #f9fafb; box-shadow: 0 20px 40px rgba(0,0,0,0.6);">
+    <h2 style="margin: 0 0 12px 0; color: #f87171; font-size: 19px;">🚨 경고: 사이트 전체 영구 초기화</h2>
+    <div style="background: rgba(239, 68, 68, 0.15); border-left: 4px solid #ef4444; padding: 12px; font-size: 13px; line-height: 1.6; margin-bottom: 16px; color: #fecaca;">
+      <strong>실행 시 다음 데이터가 모두 즉시 삭제되며 복구할 수 없습니다:</strong><br>
+      • 가입된 모든 사용자 계정 및 로그인 세션<br>
+      • 모든 회원의 내 술장, 친구 목록, 오늘 마신 술(피드) 게시글<br>
+      • 관리자가 추가로 등록하거나 삭제·수정한 모든 주류 데이터<br>
+      • 사이트는 기본 210종 주류만 남은 <strong>완전 초기 상태</strong>로 리셋됩니다.
+    </div>
+
+    <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 16px; color: #e5e7eb;">
+      <input type="checkbox" id="newclear-confirm-check" style="margin-top: 3px; accent-color: #ef4444; width: 16px; height: 16px;">
+      <span>위 경고 내용을 모두 확인했으며, 모든 데이터가 영구 삭제됨에 동의합니다.</span>
+    </label>
+
+    <div style="margin-bottom: 18px;">
+      <label for="newclear-code-input" style="display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px;">
+        초기화를 진행하려면 아래에 <strong style="color: #fca5a5;">071215</strong> 를 입력하세요:
+      </label>
+      <input type="password" id="newclear-code-input" placeholder="newclear 코드 6자리 입력" maxlength="6" autocomplete="off"
+        style="width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #4b5563; background: #111827; color: #ffffff; font-size: 15px; letter-spacing: 3px; text-align: center;">
+    </div>
+
+    <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <button type="button" id="btn-cancel-newclear" style="padding: 10px 16px; border-radius: 8px; border: 1px solid #4b5563; background: transparent; color: #d1d5db; cursor: pointer;">
+        취소
+      </button>
+      <button type="button" id="btn-exec-newclear" disabled
+        style="padding: 10px 16px; border-radius: 8px; border: none; background: #7f1d1d; color: #9ca3af; font-weight: 700; cursor: not-allowed; transition: all 0.2s;">
+        사이트 전체 초기화 실행
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const NEWCLEAR_CODE = "071215";
+    const openBtn = document.getElementById("btn-open-newclear");
+    const modal = document.getElementById("newclear-modal");
+    const checkInput = document.getElementById("newclear-confirm-check");
+    const codeInput = document.getElementById("newclear-code-input");
+    const cancelBtn = document.getElementById("btn-cancel-newclear");
+    const execBtn = document.getElementById("btn-exec-newclear");
+
+    if (!openBtn || !modal) return;
+
+    function updateExecButtonState() {
+      const isReady = checkInput.checked && codeInput.value.trim() === NEWCLEAR_CODE;
+      execBtn.disabled = !isReady;
+      execBtn.style.background = isReady ? "#dc2626" : "#7f1d1d";
+      execBtn.style.color = isReady ? "#ffffff" : "#9ca3af";
+      execBtn.style.cursor = isReady ? "pointer" : "not-allowed";
+    }
+
+    openBtn.addEventListener("click", () => {
+      checkInput.checked = false;
+      codeInput.value = "";
+      updateExecButtonState();
+      modal.style.display = "flex";
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    checkInput.addEventListener("change", updateExecButtonState);
+    codeInput.addEventListener("input", updateExecButtonState);
+
+    execBtn.addEventListener("click", () => {
+      if (!checkInput.checked || codeInput.value.trim() !== NEWCLEAR_CODE) return;
+
+      // 로컬 스토리지 및 세션 스토리지의 모든 계정·게시글·커스텀 주류·술장 데이터 완전 삭제
+      localStorage.clear();
+      sessionStorage.clear();
+
+      alert("☢️ NEWCLEAR 완료: 모든 계정, 게시글, 커스텀 주류 데이터가 삭제되었으며 사이트가 초기 상태로 복원됩니다.");
+      window.location.reload();
+    });
   })();
 </script>
 </body>
