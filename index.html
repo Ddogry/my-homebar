@@ -2865,7 +2865,7 @@
     if (loginIdEl && loginPwEl) {
       loginIdEl.addEventListener('input', () => {
         if (loginIdEl.value.trim() !== '관리자') {
-          loginPwEl.value = loginPwEl.value.replace(/[^a-zA-Z]/g, '');
+          loginPwEl.value = loginPwEl.value.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '');
         }
       });
     }
@@ -2874,7 +2874,7 @@
     if (loginForm && loginPwEl) {
       loginForm.addEventListener('submit', (e) => {
         const isAdminAccount = loginIdEl && loginIdEl.value.trim() === '관리자';
-        if (!isAdminAccount && !/^[a-zA-Z]+$/.test(loginPwEl.value)) {
+        if (!isAdminAccount && /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(loginPwEl.value)) {
           e.preventDefault();
           e.stopImmediatePropagation();
           loginErrorEl.textContent = '⚠️ 비밀번호는 한글을 입력할 수 없습니다.';
@@ -2885,7 +2885,7 @@
 
     if (signupForm && signupPwEl) {
       signupForm.addEventListener('submit', (e) => {
-        if (!/^[a-zA-Z]+$/.test(signupPwEl.value)) {
+        if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(signupPwEl.value)) {
           e.preventDefault();
           e.stopImmediatePropagation();
           signupErrorEl.textContent = '⚠️ 비밀번호는 한글을 입력할 수 없습니다.';
