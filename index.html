@@ -1489,28 +1489,24 @@
       }, 2600);
     }
 
-    const tabButtons = document.querySelectorAll('.nav-tab-btn');
+const tabButtons = document.querySelectorAll('.nav-tab-btn');
     const tabViews = document.querySelectorAll('.tab-view');
 
     function switchTab(targetId) {
-      function switchTab(targetId) {
-  // 다른 탭으로 이동할 때 열려 있던 프로필 모달/화면 강제 숨김
-  document.querySelectorAll('.profile-modal, #user-profile-modal, #friend-profile-modal, .profile-view').forEach(el => {
-    el.classList.add('hidden');
-    el.style.display = 'none';
-  });
-
-  // ... 기존 switchTab 코드 유지 ...
-      tabButtons.forEach(btn => {
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.target === targetId);
       });
-      tabViews.forEach(view => {
+      document.querySelectorAll('.tab-view').forEach(view => {
         view.classList.toggle('hidden', view.id !== targetId);
       });
+
       if (targetId === 'view-cabinet') renderMyCabinet();
       if (targetId === 'view-friends') renderFriendsView();
       if (targetId === 'view-feed') renderFeedView();
       if (targetId === 'view-admin') renderAdminDashboard();
+      if (targetId === 'view-my-profile' && typeof renderMyProfileView === 'function') {
+        renderMyProfileView();
+      }
       if (targetId === 'view-alcohol-reels' && typeof window.renderAlcoholReelView === 'function') {
         window.renderAlcoholReelView();
       }
@@ -3340,6 +3336,8 @@
   let playlistQueue = [];
   let currentIdx = 0;
   let isLoading = false;
+  let wheelLock = false;
+  let touchStartY = 0;
 
   const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
@@ -3371,15 +3369,39 @@
   }
 
   function goNext(step = 1) {
-    if (!playlistQueue.length) return;
-    currentIdx = (currentIdx + step + playlistQueue.length) % playlistQueue.length;
-    window.renderAlcoholReelView();
+    if (!playlistQueue.length || wheelLock) return;
+    wheelLock = true;
+    const card = reelsView.querySelector('.reels-card');
+    if (card) card.classList.add(step > 0 ? 'slide-up' : 'slide-down');
+
+    setTimeout(() => {
+      currentIdx = (currentIdx + step + playlistQueue.length) % playlistQueue.length;
+      window.renderAlcoholReelView();
+      setTimeout(() => { wheelLock = false; }, 350);
+    }, 180);
   }
+
+  reelsView.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) < 20) return;
+    e.preventDefault();
+    goNext(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+
+  reelsView.addEventListener('touchstart', (e) => {
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  reelsView.addEventListener('touchend', (e) => {
+    const diffY = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(diffY) > 40) {
+      goNext(diffY > 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   window.renderAlcoholReelView = async function () {
     if (!playlistQueue.length && !isLoading) {
       isLoading = true;
-      reelsView.innerHTML = `<div style="text-align:center; padding:40px;">⏳ 술 쇼츠 불러오는 중...</div>`;
+      reelsView.innerHTML = `<div style="text-align:center; padding:40px;">⏳ 홈바 릴스 불러오는 중...</div>`;
       try {
         await loadShortsFromYouTube();
       } catch (err) {
@@ -3393,13 +3415,13 @@
     const item = playlistQueue[currentIdx];
     if (!item) return;
 
-    const embedSrc = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&mute=1&loop=1&playlist=${item.videoId}&rel=0&playsinline=1`;
+    const embedSrc = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&mute=1&loop=1&playlist=${item.videoId}&rel=0&playsinline=1&controls=1`;
 
     reelsView.innerHTML = `
       <div class="reels-wrapper">
         <div class="reels-top-bar">
           <div>
-            <h2 style="margin:0; font-size:19px;">🎬 실시간 술 쇼츠 피드 (${currentIdx + 1}/${playlistQueue.length})</h2>
+            <h2 style="margin:0; font-size:19px;">🍸 홈바 릴스 (${currentIdx + 1}/${playlistQueue.length})</h2>
           </div>
           <div class="reels-top-actions">
             <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 순서 섞기</button>
@@ -3408,14 +3430,15 @@
         <div class="reels-card">
           <div class="reels-video-frame">
             <iframe src="${embedSrc}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div class="reels-scroll-hint">🖱️ 마우스 휠을 위/아래로 스크롤해 영상 넘기기</div>
           </div>
           <div class="reels-info-panel">
             <span class="reels-tag-pill">${item.tag}</span>
             <h3>${item.title}</h3>
             <p>채널: ${item.channel}</p>
             <div class="reels-controls-row">
-              <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전</button>
-              <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">⬇️ 다음 랜덤 쇼츠</button>
+              <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전 영상</button>
+              <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">⬇️ 다음 릴스</button>
             </div>
           </div>
         </div>
