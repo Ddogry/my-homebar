@@ -4022,7 +4022,8 @@
 </script>
 </body>
 <!-- ==========================================
-     [기능 개선] 관리자 센터 화면 겹침 방지 + 한국어 술 릴스(숏폼) 랜덤 피드
+<!-- ==========================================
+     [기능 개선] 관리자 센터 화면 겹침 방지 + 자동 재생 & 스크롤 술 릴스
      ========================================== -->
 <style id="reels-and-admin-fix-styles">
   .reels-wrapper {
@@ -4031,7 +4032,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    user-select: none;
   }
   .reels-top-bar {
     width: 100%;
@@ -4039,6 +4041,27 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reels-top-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .reels-auto-toggle {
+    padding: 6px 11px;
+    border-radius: 20px;
+    border: 1px solid #ff9800;
+    background: rgba(255, 152, 0, 0.14);
+    color: #d97706;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reels-auto-toggle.on {
+    background: #ff9800;
+    color: #ffffff;
   }
   .reels-card {
     width: 100%;
@@ -4048,19 +4071,43 @@
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
     border: 2px solid #334155;
     color: #ffffff;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+  .reels-card.slide-up {
+    transform: translateY(-18px);
+    opacity: 0.65;
+  }
+  .reels-card.slide-down {
+    transform: translateY(18px);
+    opacity: 0.65;
   }
   .reels-video-frame {
     position: relative;
     width: 100%;
     aspect-ratio: 9 / 16;
-    max-height: 620px;
+    max-height: 580px;
     background: #000000;
   }
-  .reels-video-frame iframe {
+  .reels-video-frame iframe,
+  .reels-video-frame > div {
     width: 100%;
     height: 100%;
     border: none;
     display: block;
+  }
+  .reels-scroll-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    z-index: 5;
   }
   .reels-info-panel {
     padding: 16px;
@@ -4129,7 +4176,6 @@
     const containerEl = document.querySelector('.liquor-cabinet-container');
     if (!topNavTabs || !containerEl) return;
 
-    // 1. [버그 수정] 관리자 센터 등 기존 상단 탭을 누를 때 '내 프로필'이나 '술 릴스'가 겹쳐 보이지 않도록 강제 숨김 처리
     const origSwitchTab = typeof switchTab === 'function' ? switchTab : null;
     if (origSwitchTab) {
       switchTab = function (targetId) {
@@ -4143,7 +4189,6 @@
       };
     }
 
-    // 기존 탭 버튼 클릭 시에도 모든 동적 탭(내 프로필, 릴스)이 깔끔히 숨겨지도록 보장
     topNavTabs.addEventListener('click', (e) => {
       const btn = e.target.closest('.nav-tab-btn');
       if (!btn || !btn.dataset.target) return;
@@ -4156,65 +4201,65 @@
       });
     });
 
-    // 2. 한국어 술·칵테일·홈텐딩 숏폼(릴스) 큐레이션 목록
-    const KOREAN_ALCOHOL_REELS = [
+    const ALCOHOL_REEL_TOPICS = [
       {
-        id: 'reel_kr_1',
-        videoId: 'aqz-KE-bpKQ',
-        searchQuery: '한국 홈텐딩 하이볼 황금비율 숏츠',
+        id: 'topic_highball',
+        searchQuery: '위스키 하이볼 황금비율 레시피 shorts',
         categoryKey: 'whiskey',
         tag: '#하이볼 #위스키입문 #홈텐딩',
-        title: '편의점·홈바에서 바로 따라하는 위스키 하이볼 황금비율 🥃',
-        desc: '얼음 가득 채운 잔에 위스키와 탄산수 1:3 비율! 레몬 껍질 향까지 살리는 한국 홈바 꿀팁'
+        title: '위스키 하이볼 황금비율 & 홈바 레시피 모음 🥃',
+        desc: '유튜브에서 인기 있는 한국어 하이볼·위스키 숏폼 영상을 자동으로 연속 재생합니다.'
       },
       {
-        id: 'reel_kr_2',
-        videoId: 'M7lc1UVf-VE',
-        searchQuery: '한국 바텐더 진토닉 맛있게 타는법 숏츠',
+        id: 'topic_gintonic',
+        searchQuery: '바텐더 진토닉 맛있게 타는법 shorts',
         categoryKey: 'gin',
         tag: '#진토닉 #봄베이 #탱커레이',
-        title: '바텐더가 알려주는 실패 없는 진토닉 레시피 🍸',
-        desc: '탄산이 날아가지 않게 붓는 법과 라임·오이 가니쉬 활용법까지 한 번에 정리!'
+        title: '실패 없는 진토닉 & 진 칵테일 숏폼 🍸',
+        desc: '상큼한 라임과 주니퍼베리 향을 살리는 바텐더들의 진토닉 꿀팁 영상입니다.'
       },
       {
-        id: 'reel_kr_3',
-        videoId: 'ScMzIvxBSi4',
-        searchQuery: '깔루아밀크 모히토 집에서 만드는 칵테일 숏츠',
+        id: 'topic_sweet',
+        searchQuery: '편의점 칵테일 레시피 깔루아밀크 피치트리 shorts',
         categoryKey: 'liqueur',
-        tag: '#달달한술 #깔루아밀크 #홈파티',
-        title: '술찌도 반하는 달달한 홈바 칵테일 TOP 3 🍹',
-        desc: '깔루아 밀크, 피치트리 하이볼, 말리부 파인까지 집에서 1분 만에 만드는 달콤 레시피'
+        tag: '#달달한술 #편의점칵테일 #홈파티',
+        title: '달달하고 도수 낮은 홈바 칵테일 추천 🍹',
+        desc: '깔루아 밀크, 피치트리, 말리부 등 달콤하게 즐기는 칵테일 릴스입니다.'
       },
       {
-        id: 'reel_kr_4',
-        videoId: 'ysz5S6PUM-U',
-        searchQuery: '모히토 데킬라 선라이즈 칵테일 만들기 숏츠',
+        id: 'topic_mojito',
+        searchQuery: '모히토 만들기 화이트럼 칵테일 shorts',
         categoryKey: 'rum',
         tag: '#모히토 #화이트럼 #바카디',
-        title: '상큼한 라임과 민트 폭발! 정통 모히토 만들기 🌿',
-        desc: '바카디 화이트 럼으로 집에서도 휴양지 느낌 내는 초간단 칵테일 숏폼'
+        title: '상큼 폭발! 모히토 & 럼 칵테일 만들기 🌿',
+        desc: '집에서도 1분 만에 만드는 청량한 화이트 럼 베이스 칵테일 영상입니다.'
       },
       {
-        id: 'reel_kr_5',
-        videoId: 'jNQXAC9IVRw',
-        searchQuery: '데킬라 마가리타 팔로마 레시피 숏츠',
+        id: 'topic_tequila',
+        searchQuery: '데킬라 칵테일 팔로마 마가리타 레시피 shorts',
         categoryKey: 'tequila',
-        tag: '#데킬라 #팔로마 #호세쿠엘보',
-        title: '소금 리밍부터 자몽 탄산수까지! 상큼한 팔로마 칵테일 🍋',
-        desc: '데킬라 입문자도 부담 없이 즐기는 멕시코 국민 칵테일 레시피'
+        tag: '#데킬라 #팔로마 #마가리타',
+        title: '상큼한 시트러스 매력, 데킬라 칵테일 릴스 🍋',
+        desc: '호세 쿠엘보·돈 훌리오로 만드는 팔로마와 마가리타 레시피 모음입니다.'
       },
       {
-        id: 'reel_kr_6',
-        videoId: 'aqz-KE-bpKQ',
-        searchQuery: '보드카 모스코뮬 스크류드라이버 숏츠',
+        id: 'topic_vodka',
+        searchQuery: '보드카 칵테일 모스코뮬 스크류드라이버 shorts',
         categoryKey: 'vodka',
         tag: '#보드카 #모스코뮬 #앱솔루트',
-        title: '보드카 한 병으로 만드는 만능 홈바 칵테일 2종 ❄️',
-        desc: '진저비어와 섞는 모스코뮬부터 오렌지주스만 있으면 되는 스크류드라이버까지!'
+        title: '보드카 한 병으로 만드는 만능 칵테일 ❄️',
+        desc: '앱솔루트·스미노프로 간편하게 섞어 마시는 인기 보드카 칵테일 영상입니다.'
+      },
+      {
+        id: 'topic_whiskey_rec',
+        searchQuery: '가성비 위스키 추천 입문 싱글몰트 shorts',
+        categoryKey: 'whiskey',
+        tag: '#위스키추천 #가성비위스키 #싱글몰트',
+        title: '주류 전문가들의 가성비 & 입문 위스키 추천 🥃',
+        desc: '마트·편의점·리쿼샵에서 꼭 사야 할 위스키 리뷰 숏폼을 자동으로 보여드립니다.'
       }
     ];
 
-    // 랜덤 셔플 함수
     function shuffleArray(arr) {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -4224,11 +4269,18 @@
       return copy;
     }
 
-    let shuffledReels = shuffleArray(KOREAN_ALCOHOL_REELS);
-    let currentReelIdx = 0;
+    let playlistQueue = shuffleArray(ALCOHOL_REEL_TOPICS);
+    let currentIdx = 0;
+    let autoPlayNext = true;
     const likedReels = new Set();
 
-    // 3. 상단 탭 바에 '🎬 술 릴스' 버튼 추가
+    let activeYtPlayer = null;
+    if (!window.YT) {
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(tag);
+    }
+
     const reelsTabBtn = document.createElement('button');
     reelsTabBtn.className = 'nav-tab-btn';
     reelsTabBtn.id = 'tab-alcohol-reels';
@@ -4242,7 +4294,6 @@
       topNavTabs.appendChild(reelsTabBtn);
     }
 
-    // 4. 릴스 뷰 컨테이너 생성
     const reelsView = document.createElement('div');
     reelsView.id = 'view-alcohol-reels';
     reelsView.className = 'tab-view hidden';
@@ -4256,51 +4307,109 @@
       renderCurrentReel();
     });
 
+    let wheelLock = false;
+    let touchStartY = 0;
+
+    function goNextReel(direction = 'next') {
+      const cardEl = reelsView.querySelector('.reels-card');
+      if (cardEl) {
+        cardEl.classList.add(direction === 'next' ? 'slide-up' : 'slide-down');
+      }
+      setTimeout(() => {
+        if (direction === 'next') {
+          currentIdx = (currentIdx + 1) % playlistQueue.length;
+        } else {
+          currentIdx = (currentIdx - 1 + playlistQueue.length) % playlistQueue.length;
+        }
+        renderCurrentReel();
+      }, 160);
+    }
+
+    reelsView.addEventListener('wheel', (e) => {
+      if (reelsView.classList.contains('hidden')) return;
+      if (Math.abs(e.deltaY) < 28) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      setTimeout(() => { wheelLock = false; }, 650);
+
+      if (e.deltaY > 0) {
+        goNextReel('next');
+      } else {
+        goNextReel('prev');
+      }
+    }, { passive: false });
+
+    reelsView.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    reelsView.addEventListener('touchend', (e) => {
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(deltaY) > 55) {
+        goNextReel(deltaY > 0 ? 'next' : 'prev');
+      }
+    }, { passive: true });
+
     function renderCurrentReel() {
-      const reel = shuffledReels[currentReelIdx];
-      if (!reel) return;
-      const isLiked = likedReels.has(reel.id);
-      const catLabel = (typeof categoryLabels !== 'undefined' && categoryLabels[reel.categoryKey]) || '추천 주류';
-      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(reel.searchQuery)}&sp=EgIYAQ%253D%253D`;
+      const item = playlistQueue[currentIdx];
+      if (!item) return;
+
+      if (activeYtPlayer && typeof activeYtPlayer.destroy === 'function') {
+        try { activeYtPlayer.destroy(); } catch (e) {}
+        activeYtPlayer = null;
+      }
+
+      const isLiked = likedReels.has(item.id);
+      const catLabel = (typeof categoryLabels !== 'undefined' && categoryLabels[item.categoryKey]) || '추천 주류';
+      const encodedQuery = encodeURIComponent(item.searchQuery);
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodedQuery}&sp=EgIYAQ%253D%253D`;
+      const embedSrc = `https://www.youtube.com/embed?listType=search&list=${encodedQuery}&autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1`;
 
       reelsView.innerHTML = `
         <div class="reels-wrapper">
           <div class="reels-top-bar">
             <div>
-              <h2 style="margin:0; font-size:19px;">🎬 한국 홈바 & 술 릴스</h2>
-              <small class="guide-text">한국어 칵테일·위스키·하이볼 숏폼을 랜덤으로 추천해 드립니다 (${currentReelIdx + 1}/${shuffledReels.length})</small>
+              <h2 style="margin:0; font-size:19px;">🎬 자동 술 릴스 피드</h2>
+              <small class="guide-text">스크롤(휠)을 내리면 다음 술 영상으로 자동 전환됩니다 (${currentIdx + 1}/${playlistQueue.length})</small>
             </div>
-            <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 순서 섞기</button>
+            <div class="reels-top-actions">
+              <button type="button" id="btn-toggle-auto-reel" class="reels-auto-toggle ${autoPlayNext ? 'on' : ''}">
+                ${autoPlayNext ? '🔁 자동넘김 ON' : '⏸️ 자동넘김 OFF'}
+              </button>
+              <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 섞기</button>
+            </div>
           </div>
 
           <div class="reels-card">
             <div class="reels-video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/${reel.videoId}?rel=0"
-referrerpolicy="strict-origin-when-cross-origin"
-                title="${reel.title}"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                id="alcohol-reel-iframe"
+                src="${embedSrc}"
+                title="${item.title}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen>
               </iframe>
+              <div class="reels-scroll-hint">🖱️ 휠 스크롤 또는 ⬆️⬇️ 버튼으로 다음 영상</div>
             </div>
 
             <div class="reels-info-panel">
-              <span class="reels-tag-pill">${reel.tag}</span>
-              <h3>${reel.title}</h3>
-              <p>${reel.desc}</p>
+              <span class="reels-tag-pill">${item.tag}</span>
+              <h3>${item.title}</h3>
+              <p>${item.desc}</p>
 
               <div class="reels-controls-row">
-                <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전</button>
+                <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전 릴스</button>
                 <button type="button" id="btn-like-reel" class="reels-ctrl-btn ${isLiked ? 'liked' : ''}">
                   ${isLiked ? '❤️ 좋아요됨' : '🤍 좋아요'}
                 </button>
-                <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">🎲 다음 랜덤 릴스 ⬇️</button>
+                <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">⬇️ 다음 릴스</button>
               </div>
 
               <div class="reels-controls-row" style="margin-top:8px;">
                 <button type="button" id="btn-reel-go-cat" class="reels-ctrl-btn">🍾 '${catLabel}' 술 보러가기</button>
                 <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer" class="reels-ctrl-btn" style="text-align:center; text-decoration:none; display:inline-block;">
-                  📺 유튜브 숏츠로 보기 ↗
+                  📺 유튜브 앱에서 보기 ↗
                 </a>
               </div>
             </div>
@@ -4308,745 +4417,54 @@ referrerpolicy="strict-origin-when-cross-origin"
         </div>
       `;
 
-      document.getElementById('btn-prev-reel').addEventListener('click', () => {
-        currentReelIdx = (currentReelIdx - 1 + shuffledReels.length) % shuffledReels.length;
+      const iframeEl = document.getElementById('alcohol-reel-iframe');
+      if (iframeEl && window.YT && window.YT.Player) {
+        try {
+          activeYtPlayer = new window.YT.Player('alcohol-reel-iframe', {
+            events: {
+              onStateChange: (event) => {
+                if (event.data === 0 && autoPlayNext && !reelsView.classList.contains('hidden')) {
+                  goNextReel('next');
+                }
+              },
+              onError: () => {
+                if (autoPlayNext && !reelsView.classList.contains('hidden')) {
+                  goNextReel('next');
+                }
+              }
+            }
+          });
+        } catch (err) {}
+      }
+
+      document.getElementById('btn-toggle-auto-reel').addEventListener('click', () => {
+        autoPlayNext = !autoPlayNext;
         renderCurrentReel();
+        if (typeof showToast === 'function') {
+          showToast(autoPlayNext ? '🔁 영상 종료 시 자동으로 다음 릴스로 넘어갑니다.' : '⏸️ 자동 다음 릴스 넘김이 꺼졌습니다.');
+        }
       });
 
-      document.getElementById('btn-next-reel').addEventListener('click', () => {
-        currentReelIdx = (currentReelIdx + 1) % shuffledReels.length;
-        renderCurrentReel();
-      });
+      document.getElementById('btn-prev-reel').addEventListener('click', () => goNextReel('prev'));
+      document.getElementById('btn-next-reel').addEventListener('click', () => goNextReel('next'));
 
       document.getElementById('btn-shuffle-reels').addEventListener('click', () => {
-        shuffledReels = shuffleArray(KOREAN_ALCOHOL_REELS);
-        currentReelIdx = 0;
+        playlistQueue = shuffleArray(ALCOHOL_REEL_TOPICS);
+        currentIdx = 0;
         renderCurrentReel();
-        if (typeof showToast === 'function') showToast('🔀 한국어 술 릴스 목록을 랜덤으로 다시 섞었습니다!');
+        if (typeof showToast === 'function') showToast('🔀 술 관련 추천 릴스 순서를 새로 섞었습니다!');
       });
 
       document.getElementById('btn-like-reel').addEventListener('click', () => {
-        if (likedReels.has(reel.id)) likedReels.delete(reel.id);
-        else likedReels.add(reel.id);
+        if (likedReels.has(item.id)) likedReels.delete(item.id);
+        else likedReels.add(item.id);
         renderCurrentReel();
       });
 
       document.getElementById('btn-reel-go-cat').addEventListener('click', () => {
         if (typeof switchTab === 'function') switchTab('view-browse');
-        const catCard = document.querySelector(`#category-grid .ingredient-card[data-category="${reel.categoryKey}"]`);
+        const catCard = document.querySelector(`#category-grid .ingredient-card[data-category="${item.categoryKey}"]`);
         if (catCard) catCard.click();
-      });
-    }
-  })();
-</script>
-<!-- ==========================================
-     [신규 기능] 내 프로필 꾸미기 · 친구 프로필 통합 뷰 · 방명록 · 취향 분석
-     ========================================== -->
-<style id="profile-social-styles">
-  .profile-banner-box {
-    border-radius: 16px;
-    padding: 24px;
-    color: #ffffff;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    margin-bottom: 20px;
-    transition: background 0.3s ease;
-  }
-  .profile-banner-top {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-  }
-  .profile-big-avatar {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid rgba(255, 255, 255, 0.9);
-    background: #1f2937;
-    flex-shrink: 0;
-  }
-  .profile-banner-info {
-    flex: 1;
-    min-width: 200px;
-  }
-  .profile-banner-info h2 {
-    margin: 0 0 4px 0;
-    font-size: 22px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .profile-status-pill {
-    display: inline-block;
-    background: rgba(0, 0, 0, 0.28);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    margin-bottom: 8px;
-  }
-  .profile-bio-text {
-    margin: 6px 0 10px 0;
-    font-size: 14px;
-    line-height: 1.5;
-    opacity: 0.95;
-  }
-  .profile-badges-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .homebar-achievement-badge {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .profile-grid-2col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  @media (max-width: 768px) {
-    .profile-grid-2col {
-      grid-template-columns: 1fr;
-    }
-  }
-  .profile-card-box {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 18px;
-  }
-  body.dark-mode .profile-card-box {
-    background: #1e1e1e;
-    border-color: #444;
-    color: #f3f4f6;
-  }
-  .theme-swatches {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin: 8px 0 14px;
-  }
-  .theme-swatch-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    cursor: pointer;
-    transition: transform 0.15s;
-  }
-  .theme-swatch-btn.active {
-    border-color: #ffffff;
-    box-shadow: 0 0 0 2px #ff9800;
-    transform: scale(1.1);
-  }
-  .profile-edit-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .profile-edit-form input,
-  .profile-edit-form select,
-  .profile-edit-form textarea {
-    padding: 9px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    font-size: 13px;
-    font-family: inherit;
-  }
-  body.dark-mode .profile-edit-form input,
-  body.dark-mode .profile-edit-form select,
-  body.dark-mode .profile-edit-form textarea {
-    background: #2a2a2a;
-    border-color: #555;
-    color: #fff;
-  }
-  .taste-bar-row {
-    margin-bottom: 10px;
-  }
-  .taste-bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .taste-bar-track {
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  body.dark-mode .taste-bar-track {
-    background: #333;
-  }
-  .taste-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #ff9800, #f59e0b);
-    border-radius: 999px;
-  }
-  .guestbook-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .guestbook-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-  }
-  body.dark-mode .guestbook-item {
-    background: #262626;
-    border-color: #3f3f46;
-  }
-  .guestbook-author {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-  .guestbook-author img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .friend-subtabs {
-    display: flex;
-    gap: 8px;
-    margin: 14px 0;
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 10px;
-  }
-  body.dark-mode .friend-subtabs {
-    border-color: #444;
-  }
-  .friend-subtab-btn {
-    padding: 7px 14px;
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
-    background: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  body.dark-mode .friend-subtab-btn {
-    background: #2a2a2a;
-    border-color: #555;
-    color: #eee;
-  }
-  .friend-subtab-btn.active {
-    background: #ff9800;
-    color: #fff;
-    border-color: #ff9800;
-  }
-  .roulette-result-box {
-    margin-top: 10px;
-    padding: 12px;
-    border-radius: 10px;
-    background: rgba(255, 152, 0, 0.1);
-    border: 1px dashed #ff9800;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-</style>
-
-<script>
-  (function initProfileAndSocialSystem() {
-    const PROFILE_THEMES = {
-      sunset: 'linear-gradient(135deg, #d97706 0%, #9a3412 100%)',
-      midnight: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)',
-      emerald: 'linear-gradient(135deg, #059669 0%, #064e3b 100%)',
-      berry: 'linear-gradient(135deg, #be185d 0%, #4c1d95 100%)',
-      ocean: 'linear-gradient(135deg, #0284c7 0%, #1e3a8a 100%)',
-      gold: 'linear-gradient(135deg, #b45309 0%, #78350f 100%)'
-    };
-
-    // 1. 프로필 꾸미기 & 방명록 데이터 헬퍼
-    function getProfileMeta(userId) {
-      const defaults = {
-        bartender_kim: {
-          theme: 'emerald',
-          status: '🍸 오늘 밤 진토닉 한 잔 어때요?',
-          bio: '퇴근 후 칵테일 한 잔으로 하루를 마무리하는 홈텐더입니다. 진과 럼 레시피 공유 환영해요!',
-          favoriteType: '진 (Gin)'
-        },
-        whiskey_lover: {
-          theme: 'gold',
-          status: '🥃 싱글몰트 셰리 캐스크 탐험중',
-          bio: '맥캘란과 발베니를 사랑하는 위스키 수집가입니다. 위스키 추천 언제든 물어보세요.',
-          favoriteType: '위스키 (Whiskey)'
-        },
-        cocktail_min: {
-          theme: 'berry',
-          status: '🍹 달달한 리큐르 & 홈파티 러버',
-          bio: '도수 낮고 달콤한 칵테일 위주로 모으고 있습니다! 깔루아 밀크 최고 ☕',
-          favoriteType: '리큐르 (Liqueur)'
-        }
-      };
-
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(`myHomebarProfileMeta_${userId}`) || '{}');
-      } catch (e) {}
-
-      return {
-        theme: saved.theme || defaults[userId]?.theme || 'sunset',
-        status: saved.status ?? defaults[userId]?.status ?? '🥂 나만의 홈바를 채우는 중!',
-        bio: saved.bio ?? defaults[userId]?.bio ?? '안녕하세요! 맛있는 술과 좋은 사람들과 함께하는 홈바입니다.',
-        favoriteType: saved.favoriteType || defaults[userId]?.favoriteType || '위스키 (Whiskey)'
-      };
-    }
-
-    function saveProfileMeta(userId, meta) {
-      localStorage.setItem(`myHomebarProfileMeta_${userId}`, JSON.stringify(meta));
-    }
-
-    function getGuestbook(targetUserId) {
-      try {
-        return JSON.parse(localStorage.getItem(`myHomebarGuestbook_${targetUserId}`) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveGuestbook(targetUserId, list) {
-      localStorage.setItem(`myHomebarGuestbook_${targetUserId}`, JSON.stringify(list));
-    }
-
-    // 자동 업적 뱃지 계산
-    function computeUserBadges(userId, cabinetItems, userPostsCount) {
-      const badges = [];
-      if (userId === '관리자') badges.push('👑 사이트 총괄 관리자');
-      if (cabinetItems.length >= 1) badges.push('🔰 홈바 입문자');
-      if (cabinetItems.length >= 5) badges.push('🗄️ 알찬 술장 수집가');
-      if (cabinetItems.length >= 15) badges.push('🏆 프리미엄 바 오너');
-      if (userPostsCount >= 1) badges.push('📸 오늘의 술 기록가');
-      const cats = new Set(cabinetItems.map(i => i.categoryKey));
-      if (cats.size >= 4) badges.push('🌈 올라운더 바텐더');
-      return badges.length > 0 ? badges : ['🍸 마이 홈바 멤버'];
-    }
-
-    // 2. 상단 탭 바에 '👤 내 프로필' 탭 버튼 및 뷰 동적 추가
-    const topNavTabs = document.querySelector('.top-nav-tabs');
-    const containerEl = document.querySelector('.liquor-cabinet-container');
-    if (!topNavTabs || !containerEl) return;
-
-    const profileTabBtn = document.createElement('button');
-    profileTabBtn.className = 'nav-tab-btn';
-    profileTabBtn.id = 'tab-my-profile';
-    profileTabBtn.dataset.target = 'view-my-profile';
-    profileTabBtn.innerHTML = '👤 내 프로필';
-
-    const adminTabBtn = document.getElementById('tab-admin');
-    if (adminTabBtn) {
-      topNavTabs.insertBefore(profileTabBtn, adminTabBtn);
-    } else {
-      topNavTabs.appendChild(profileTabBtn);
-    }
-
-    const myProfileView = document.createElement('div');
-    myProfileView.id = 'view-my-profile';
-    myProfileView.className = 'tab-view hidden';
-    containerEl.appendChild(myProfileView);
-
-profileTabBtn.addEventListener('click', () => {
-   document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
-   document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
-   profileTabBtn.classList.add('active');
-   myProfileView.classList.remove('hidden');
-   renderMyProfileView();
- });
-
-    // 3. '내 프로필' 화면 렌더링 (꾸미기 + 취향 분석 + 랜덤 추천 + 내 방명록)
-    function renderMyProfileView() {
-      if (!currentUser) return;
-      const guestMode = isGuest();
-      const meta = getProfileMeta(currentUser.id);
-      const users = getUsersDB();
-      const myItems = Array.from(myCabinet.values());
-      const myPosts = getPostsDB().filter(p => p.authorId === currentUser.id);
-      const badges = computeUserBadges(currentUser.id, myItems, myPosts.length);
-      const guestbookList = getGuestbook(currentUser.id);
-
-      // 카테고리별 비율 계산
-      const catCounts = {};
-      myItems.forEach(item => {
-        const label = categoryLabels[item.categoryKey] || '기타';
-        catCounts[label] = (catCounts[label] || 0) + 1;
-      });
-
-      const tasteHtml = myItems.length === 0
-        ? '<p class="empty-msg">내 술장에 술을 담으면 주종 취향 그래프와 평균 도수가 자동 분석됩니다!</p>'
-        : Object.entries(catCounts)
-            .sort((a, b) => b[1] - a[1])
-            .map(([label, cnt]) => {
-              const pct = Math.round((cnt / myItems.length) * 100);
-              return `
-                <div class="taste-bar-row">
-                  <div class="taste-bar-label"><span>${label}</span><span>${cnt}병 (${pct}%)</span></div>
-                  <div class="taste-bar-track"><div class="taste-bar-fill" style="width:${pct}%"></div></div>
-                </div>
-              `;
-            }).join('');
-
-      const themeSwatchesHtml = Object.entries(PROFILE_THEMES).map(([key, grad]) => `
-        <button type="button" class="theme-swatch-btn ${meta.theme === key ? 'active' : ''}" data-theme-key="${key}" style="background:${grad};" title="${key} 테마"></button>
-      `).join('');
-
-      const gbHtml = guestbookList.length === 0
-        ? '<p class="empty-msg">아직 내 프로필 방명록에 남겨진 댓글이 없습니다. 친구들에게 놀러 오라고 해보세요!</p>'
-        : guestbookList.map(g => {
-            const writer = users[g.authorId] || { nickname: g.authorId };
-            return `
-              <div class="guestbook-item">
-                <div>
-                  <div class="guestbook-author">
-                    <img src="${writer.avatar || createDefaultAvatar(writer.nickname)}" alt="">
-                    <strong>${escapeHTML(writer.nickname)}</strong>
-                    <small style="color:#888;">@${escapeHTML(g.authorId)} · ${escapeHTML(g.createdAt)}</small>
-                  </div>
-                  <div style="font-size:13px;">${escapeHTML(g.text)}</div>
-                </div>
-                <button type="button" class="insta-del-comment-btn" data-my-gb-id="${g.id}" title="삭제">✕</button>
-              </div>
-            `;
-          }).join('');
-
-      myProfileView.innerHTML = `
-        <div class="profile-banner-box" style="background: ${PROFILE_THEMES[meta.theme] || PROFILE_THEMES.sunset};">
-          <div class="profile-banner-top">
-            <img src="${currentUser.avatar || createDefaultAvatar(currentUser.nickname)}" alt="프로필" class="profile-big-avatar" />
-            <div class="profile-banner-info">
-              <span class="profile-status-pill">${escapeHTML(meta.status)}</span>
-              <h2>${escapeHTML(currentUser.nickname)} <small style="font-size:13px; opacity:0.85;">@${escapeHTML(currentUser.id)}</small></h2>
-              <p class="profile-bio-text">${escapeHTML(meta.bio)}</p>
-              <div style="font-size:12px; margin-bottom:10px; opacity:0.9;">
-                ❤️ 최애 주종: <b>${escapeHTML(meta.favoriteType)}</b> · 🗄️ 술장 <b>${myItems.length}</b>병 · 📸 게시글 <b>${myPosts.length}</b>개
-              </div>
-              <div class="profile-badges-row">
-                ${badges.map(b => `<span class="homebar-achievement-badge">${b}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="profile-grid-2col">
-          <!-- 왼쪽: 내 프로필 꾸미기 -->
-          <div class="profile-card-box">
-            <h3 style="margin:0 0 10px;">🎨 내 프로필 꾸미기</h3>
-            ${guestMode ? '<p class="empty-msg">🔒 게스트 모드에서는 프로필 꾸미기가 제한됩니다. 회원가입 후 이용해 주세요!</p>' : `
-              <form id="my-profile-edit-form" class="profile-edit-form">
-                <div>
-                  <label style="font-size:12px; font-weight:700;">배너 테마 색상 선택</label>
-                  <div class="theme-swatches" id="my-theme-swatches">${themeSwatchesHtml}</div>
-                </div>
-                <input type="text" id="edit-prof-nickname" value="${escapeHTML(currentUser.nickname)}" placeholder="닉네임" required />
-                <input type="text" id="edit-prof-status" value="${escapeHTML(meta.status)}" placeholder="상태 메시지 (예: 🥃 오늘 하이볼 한 잔!)" maxlength="40" />
-                <select id="edit-prof-fav">
-                  ${['보드카 (Vodka)', '럼 (Rum)', '진 (Gin)', '데킬라 (Tequila)', '위스키 (Whiskey)', '브랜디 (Brandy)', '리큐르 (Liqueur)'].map(opt =>
-                    `<option value="${opt}" ${meta.favoriteType === opt ? 'selected' : ''}>최애 주종: ${opt}</option>`
-                  ).join('')}
-                </select>
-                <textarea id="edit-prof-bio" rows="2" placeholder="자기소개 및 홈바 컨셉을 적어보세요" maxlength="120">${escapeHTML(meta.bio)}</textarea>
-                <button type="submit" class="go-browse-btn">✨ 프로필 저장하기</button>
-              </form>
-            `}
-          </div>
-
-          <!-- 오른쪽: 내 술장 취향 분석 + 오늘의 랜덤 추천 -->
-          <div class="profile-card-box">
-            <h3 style="margin:0 0 10px;">📊 내 홈바 취향 분석</h3>
-            ${tasteHtml}
-            <hr style="border:none; border-top:1px solid #e5e7eb; margin:16px 0;">
-            <h4 style="margin:0 0 8px;">🎲 오늘 뭐 마실지 고민된다면?</h4>
-            <button type="button" id="btn-random-drink-pick" class="go-browse-btn" style="width:100%;">🎰 오늘의 랜덤 한잔 뽑기</button>
-            <div id="random-drink-result" class="roulette-result-box hidden"></div>
-          </div>
-        </div>
-
-        <!-- 하단: 내 프로필 방명록 & 내가 쓴 게시글 -->
-        <div class="profile-card-box">
-          <h3 style="margin:0 0 6px;">💬 내 프로필 방명록 (${guestbookList.length}개)</h3>
-          <p class="guide-text" style="margin:0;">친구들이 내 프로필에 놀러 와서 남긴 댓글입니다.</p>
-          <div class="guestbook-list">${gbHtml}</div>
-        </div>
-      `;
-
-      // 테마 색상 선택 이벤트
-      let selectedTheme = meta.theme;
-      myProfileView.querySelectorAll('.theme-swatch-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedTheme = btn.dataset.themeKey;
-          myProfileView.querySelectorAll('.theme-swatch-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const banner = myProfileView.querySelector('.profile-banner-box');
-          if (banner) banner.style.background = PROFILE_THEMES[selectedTheme];
-        });
-      });
-
-      // 프로필 저장 이벤트
-      const editForm = document.getElementById('my-profile-edit-form');
-      if (editForm) {
-        editForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const newNick = document.getElementById('edit-prof-nickname').value.trim();
-          const newStatus = document.getElementById('edit-prof-status').value.trim();
-          const newFav = document.getElementById('edit-prof-fav').value;
-          const newBio = document.getElementById('edit-prof-bio').value.trim();
-
-          if (newNick && currentUser.id !== ADMIN_ID) {
-            currentUser.nickname = newNick;
-            const db = getUsersDB();
-            if (db[currentUser.id]) {
-              db[currentUser.id].nickname = newNick;
-              saveUsersDB(db);
-            }
-            updateProfileCardUI();
-          }
-
-          saveProfileMeta(currentUser.id, {
-            theme: selectedTheme,
-            status: newStatus || '🥂 나만의 홈바',
-            favoriteType: newFav,
-            bio: newBio
-          });
-
-          renderMyProfileView();
-          showToast('🎨 내 프로필이 예쁘게 꾸며졌습니다!');
-        });
-      }
-
-      // 오늘의 랜덤 한잔 뽑기
-      const randBtn = document.getElementById('btn-random-drink-pick');
-      const randResult = document.getElementById('random-drink-result');
-      if (randBtn && randResult) {
-        randBtn.addEventListener('click', () => {
-          const pool = myItems.length > 0
-            ? myItems
-            : Object.values(liquorData).flatMap(c => c.items);
-          const picked = pool[Math.floor(Math.random() * pool.length)];
-          const sourceLabel = myItems.length > 0 ? '내 술장 보유 주류 중 추천' : '전체 210종 주류 중 추천';
-          randResult.innerHTML = `
-            <strong>🎯 [${sourceLabel}] 오늘의 추천: ${escapeHTML(picked.name)} (${escapeHTML(picked.abv)})</strong><br>
-            <span>${escapeHTML(picked.desc)}</span>
-          `;
-          randResult.classList.remove('hidden');
-        });
-      }
-
-      // 내 방명록 댓글 삭제
-      myProfileView.querySelectorAll('[data-my-gb-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const gid = btn.dataset.myGbId;
-          saveGuestbook(currentUser.id, getGuestbook(currentUser.id).filter(g => g.id !== gid));
-          renderMyProfileView();
-          showToast('🗑️ 방명록 댓글을 삭제했습니다.');
-        });
-      });
-    }
-
-    // 4. 친구 프로필 통합 뷰 확장 (친구 술장 + 친구가 올린 글 + 꾸민 프로필 + 방명록 댓글)
-    const origOpenFriendCabinet = openFriendCabinet;
-    openFriendCabinet = function (friendId, shouldScroll = true) {
-      origOpenFriendCabinet(friendId, false);
-      if (isGuest()) return;
-
-      const users = getUsersDB();
-      const friend = users[friendId];
-      if (!friend || !friendCabinetSection) return;
-
-      const meta = getProfileMeta(friendId);
-      const friendItems = getUserCabinetById(friendId);
-      const friendPosts = getPostsDB().filter(p => p.authorId === friendId);
-      const badges = computeUserBadges(friendId, friendItems, friendPosts.length);
-      const guestbook = getGuestbook(friendId);
-
-      // 상단에 친구의 꾸민 프로필 배너 삽입
-      let friendBanner = document.getElementById('friend-decorated-banner');
-      if (!friendBanner) {
-        friendBanner = document.createElement('div');
-        friendBanner.id = 'friend-decorated-banner';
-        friendBanner.className = 'profile-banner-box';
-        friendBanner.style.marginTop = '14px';
-        const headerEl = friendCabinetSection.querySelector('.friend-cabinet-header');
-        headerEl.insertAdjacentElement('afterend', friendBanner);
-      }
-
-      friendBanner.style.background = PROFILE_THEMES[meta.theme] || PROFILE_THEMES.sunset;
-      friendBanner.innerHTML = `
-        <div class="profile-banner-top">
-          <img src="${friend.avatar || createDefaultAvatar(friend.nickname)}" alt="" class="profile-big-avatar" />
-          <div class="profile-banner-info">
-            <span class="profile-status-pill">${escapeHTML(meta.status)}</span>
-            <h2>${escapeHTML(friend.nickname)} <small style="font-size:13px; opacity:0.85;">@${escapeHTML(friend.id)}</small></h2>
-            <p class="profile-bio-text">${escapeHTML(meta.bio)}</p>
-            <div style="font-size:12px; margin-bottom:8px;">
-              ❤️ 최애 주종: <b>${escapeHTML(meta.favoriteType)}</b> · 🗄️ 술장 <b>${friendItems.length}</b>병 · 📸 게시글 <b>${friendPosts.length}</b>개
-            </div>
-            <div class="profile-badges-row">
-              ${badges.map(b => `<span class="homebar-achievement-badge">${b}</span>`).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      // 서브 탭 (술장 구경 / 친구 게시글 / 방명록 댓글) 추가
-      let subTabsBar = document.getElementById('friend-profile-subtabs');
-      let friendPostsBox = document.getElementById('friend-profile-posts-box');
-      let friendGbBox = document.getElementById('friend-profile-gb-box');
-
-      if (!subTabsBar) {
-        subTabsBar = document.createElement('div');
-        subTabsBar.id = 'friend-profile-subtabs';
-        subTabsBar.className = 'friend-subtabs';
-        friendBanner.insertAdjacentElement('afterend', subTabsBar);
-
-        friendPostsBox = document.createElement('div');
-        friendPostsBox.id = 'friend-profile-posts-box';
-        friendPostsBox.className = 'hidden';
-        friendCabinetGridEl.insertAdjacentElement('afterend', friendPostsBox);
-
-        friendGbBox = document.createElement('div');
-        friendGbBox.id = 'friend-profile-gb-box';
-        friendGbBox.style.marginTop = '20px';
-        friendPostsBox.insertAdjacentElement('afterend', friendGbBox);
-      }
-
-      subTabsBar.innerHTML = `
-        <button type="button" class="friend-subtab-btn active" data-ftab="cabinet">🗄️ 친구 술장 (${friendItems.length}병)</button>
-        <button type="button" class="friend-subtab-btn" data-ftab="posts">📸 올린 게시글 (${friendPosts.length}개)</button>
-      `;
-
-      friendCabinetGridEl.classList.remove('hidden');
-      friendPostsBox.classList.add('hidden');
-
-      subTabsBar.querySelectorAll('.friend-subtab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          subTabsBar.querySelectorAll('.friend-subtab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          const mode = btn.dataset.ftab;
-          friendCabinetGridEl.classList.toggle('hidden', mode !== 'cabinet');
-          friendPostsBox.classList.toggle('hidden', mode !== 'posts');
-        });
-      });
-
-      // 친구가 올린 글 렌더링
-      friendPostsBox.innerHTML = friendPosts.length === 0
-        ? `<div class="empty-cabinet-box"><p>${escapeHTML(friend.nickname)}님이 아직 올린 '오늘 마신 술' 게시물이 없습니다.</p></div>`
-        : `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:14px;">
-            ${friendPosts.map(p => `
-              <div class="profile-card-box" style="padding:12px;">
-                <img src="${p.image}" alt="" style="width:100%; height:150px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
-                <span class="insta-drink-badge">🍷 ${escapeHTML(p.liquorName)}</span>
-                <p style="margin:6px 0; font-size:13px;">${escapeHTML(p.caption)}</p>
-                <small style="color:#888;">❤️ ${p.likes?.length || 0} · 💬 ${p.comments?.length || 0} · ${escapeHTML(p.createdAt)}</small>
-              </div>
-            `).join('')}
-          </div>`;
-
-      // 친구 프로필 방명록(댓글) 렌더링
-      function renderFriendGuestbook() {
-        const latestGb = getGuestbook(friendId);
-        const latestUsers = getUsersDB();
-        friendGbBox.innerHTML = `
-          <div class="profile-card-box">
-            <h4 style="margin:0 0 10px;">💬 ${escapeHTML(friend.nickname)}님 프로필 방명록 (${latestGb.length}개)</h4>
-            <form id="friend-gb-form" class="insta-comment-form" style="margin-top:0; margin-bottom:12px;">
-              <input type="text" id="friend-gb-input" placeholder="${escapeHTML(friend.nickname)}님의 프로필에 응원 댓글을 남겨보세요!" required />
-              <button type="submit">댓글 남기기</button>
-            </form>
-            <div class="guestbook-list">
-              ${latestGb.length === 0
-                ? '<span class="empty-msg">첫 번째 방명록 댓글을 남겨보세요!</span>'
-                : latestGb.map(g => {
-                    const writer = latestUsers[g.authorId] || { nickname: g.authorId };
-                    const canDel = g.authorId === currentUser.id || isAdmin();
-                    return `
-                      <div class="guestbook-item">
-                        <div>
-                          <div class="guestbook-author">
-                            <img src="${writer.avatar || createDefaultAvatar(writer.nickname)}" alt="">
-                            <strong>${escapeHTML(writer.nickname)}</strong>
-                            <small style="color:#888;">${escapeHTML(g.createdAt)}</small>
-                          </div>
-                          <div style="font-size:13px;">${escapeHTML(g.text)}</div>
-                        </div>
-                        ${canDel ? `<button type="button" class="insta-del-comment-btn" data-fgb-id="${g.id}">✕</button>` : ''}
-                      </div>
-                    `;
-                  }).join('')}
-            </div>
-          </div>
-        `;
-
-        friendGbBox.querySelector('#friend-gb-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const input = friendGbBox.querySelector('#friend-gb-input');
-          const text = input.value.trim();
-          if (!text) return;
-
-          const updated = getGuestbook(friendId);
-          updated.unshift({
-            id: 'gb_' + Date.now(),
-            authorId: currentUser.id,
-            text,
-            createdAt: new Date().toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-          });
-          saveGuestbook(friendId, updated);
-          renderFriendGuestbook();
-          showToast(`💬 ${friend.nickname}님의 프로필에 댓글을 남겼습니다!`);
-        });
-
-        friendGbBox.querySelectorAll('[data-fgb-id]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const gid = btn.dataset.fgbId;
-            saveGuestbook(friendId, getGuestbook(friendId).filter(g => g.id !== gid));
-            renderFriendGuestbook();
-            showToast('🗑️ 방명록 댓글을 삭제했습니다.');
-          });
-        });
-      }
-
-      renderFriendGuestbook();
-
-      if (shouldScroll) {
-        friendCabinetSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    };
-
-    // 5. 피드에서 작성자 이름/프사 클릭 시 해당 프로필로 바로 이동
-    if (feedPostsListEl) {
-      feedPostsListEl.addEventListener('click', (e) => {
-        const authorBox = e.target.closest('.insta-author-info');
-        if (!authorBox || !currentUser || isGuest()) return;
-        const spanText = authorBox.querySelector('span')?.textContent || '';
-        const match = spanText.match(/^@([^\s·]+)/);
-        if (!match) return;
-        const targetId = match[1];
-
-        if (targetId === currentUser.id) {
-          switchTab('view-my-profile');
-          renderMyProfileView();
-        } else if (getMyFriendIds().includes(targetId)) {
-          switchTab('view-friends');
-          openFriendCabinet(targetId, true);
-        }
       });
     }
   })();
