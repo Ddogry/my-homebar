@@ -2835,8 +2835,8 @@
     const loginPwEl = document.getElementById('login-pw');
     const signupPwEl = document.getElementById('signup-pw');
 
-    if (loginPwEl) loginPwEl.placeholder = '비밀번호 (영문만 입력)';
-    if (signupPwEl) signupPwEl.placeholder = '비밀번호 (영문 대·소문자만 입력)';
+    if (loginPwEl) loginPwEl.placeholder = '비밀번호 (한글 제외 입력 가능)';
+    if (signupPwEl) signupPwEl.placeholder = '비밀번호 (영문, 숫자, 특수기호 입력 가능)';
 
     function enforceEnglishInput(inputEl, errorEl, allowAdminException = false) {
       if (!inputEl) return;
@@ -2845,11 +2845,11 @@
         if (allowAdminException && loginIdEl && loginIdEl.value.trim() === '관리자') {
           return;
         }
-        const onlyEnglish = inputEl.value.replace(/[^a-zA-Z0-9]/g, '');
+        const onlyEnglish = inputEl.value.replace(/[ㄱ-ㅎㅏ-ㅣ가-힣]/g, '');
         if (inputEl.value !== onlyEnglish) {
           inputEl.value = onlyEnglish;
           if (errorEl) {
-            errorEl.textContent = '⚠️ 비밀번호는 영어(알파벳 대·소문자)만 입력할 수 있습니다.';
+            errorEl.textContent = '⚠️ 비밀번호는 한글을 입력할 수 없습니다.';
             errorEl.classList.remove('hidden');
           }
         } else if (errorEl && errorEl.textContent.includes('영어(알파벳')) {
@@ -2877,7 +2877,7 @@
         if (!isAdminAccount && !/^[a-zA-Z]+$/.test(loginPwEl.value)) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          loginErrorEl.textContent = '⚠️ 비밀번호는 영어(알파벳 대·소문자)만 입력할 수 있습니다.';
+          loginErrorEl.textContent = '⚠️ 비밀번호는 한글을 입력할 수 없습니다.';
           loginErrorEl.classList.remove('hidden');
         }
       }, true);
@@ -2888,7 +2888,7 @@
         if (!/^[a-zA-Z]+$/.test(signupPwEl.value)) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          signupErrorEl.textContent = '⚠️ 비밀번호는 영어(알파벳 대·소문자)만 입력할 수 있습니다.';
+          signupErrorEl.textContent = '⚠️ 비밀번호는 한글을 입력할 수 없습니다.';
           signupErrorEl.classList.remove('hidden');
         }
       }, true);
