@@ -336,6 +336,74 @@
       color: #ffffff;
     }
   </style>
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    (function initFirebaseCloudSync() {
+      const DB_URL = "https://my-homebar-1316c-default-rtdb.firebaseio.com";
+      firebase.initializeApp({ databaseURL: DB_URL });
+      const dbRef = firebase.database().ref("homebar_shared_state");
+
+      const EXCLUDE_KEYS = new Set([
+        "myHomebarCurrentUserId",
+        "homebar_gemini_key",
+        "myHomebarPostsSeeded"
+      ]);
+
+      const shouldSyncKey = (key) =>
+        key &&
+        !EXCLUDE_KEYS.has(key) &&
+        !key.startsWith("myHomebarDemoReqSeeded_") &&
+        (key.startsWith("myHomebar") || key.startsWith("homebar"));
+
+      const sanitizeKey = (k) => k.replace(/[.#$\[\]\/]/g, "_");
+      let isApplyingRemote = false;
+
+      const origSetItem = localStorage.setItem.bind(localStorage);
+      const origRemoveItem = localStorage.removeItem.bind(localStorage);
+
+      localStorage.setItem = function (key, value) {
+        origSetItem(key, value);
+        if (!isApplyingRemote && shouldSyncKey(key)) {
+          const safeKey = sanitizeKey(key);
+          dbRef.child(safeKey).set({ rawKey: key, value: String(value), updatedAt: Date.now() });
+        }
+      };
+
+      localStorage.removeItem = function (key) {
+        origRemoveItem(key);
+        if (!isApplyingRemote && shouldSyncKey(key)) {
+          const safeKey = sanitizeKey(key);
+          dbRef.child(safeKey).remove();
+        }
+      };
+
+      dbRef.on("value", (snapshot) => {
+        const remoteData = snapshot.val() || {};
+        isApplyingRemote = true;
+        let hasChanges = false;
+
+        Object.entries(remoteData).forEach(([safeKey, entry]) => {
+          if (!entry || !entry.rawKey) return;
+          const prev = localStorage.getItem(entry.rawKey);
+          if (prev !== entry.value) {
+            origSetItem(entry.rawKey, entry.value);
+            hasChanges = true;
+          }
+        });
+
+        isApplyingRemote = false;
+
+        if (hasChanges && typeof currentUser !== "undefined" && currentUser) {
+          if (typeof renderFeedView === "function") renderFeedView();
+          if (typeof renderFriendsView === "function") renderFriendsView();
+          if (typeof updateFriendsBadge === "function") updateFriendsBadge();
+          if (typeof renderGlobalNotice === "function") renderGlobalNotice();
+        }
+      });
+    })();
+  </script>
 </head>
 <body>
   <!-- [첫 화면] 로그인 & 회원가입 게이트 -->
