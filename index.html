@@ -3321,265 +3321,108 @@
     // ==========================================
     // [탭 6] 한국어 술 릴스 (숏폼) 피드 (오류 153 방어 포함)
     // ==========================================
-    (function setupKoreanAlcoholReels() {
-      const reelsView = document.getElementById('view-alcohol-reels');
-      if (!reelsView) return;
+(function setupKoreanAlcoholReels() {
+  const YT_API_KEY = '여기에_API_키_입력';
+  const QUERIES = ['눈 가리고 술 맞추기 #shorts', '추천 술 조합 #shorts', '칵테일 레시피 #shorts'];
+  const CACHE_KEY = 'homebar_yt_shorts_cache_v1';
 
-      const ALCOHOL_REEL_TOPICS = [
-        {
-          id: 'topic_highball',
-          searchQuery: '위스키 하이볼 황금비율 레시피 shorts',
-          categoryKey: 'whiskey',
-          tag: '#하이볼 #위스키입문 #홈텐딩',
-          title: '위스키 하이볼 황금비율 & 홈바 레시피 모음 🥃',
-          desc: '유튜브에서 인기 있는 한국어 하이볼·위스키 숏폼 영상을 연속 재생합니다.'
-        },
-        {
-          id: 'topic_gintonic',
-          searchQuery: '바텐더 진토닉 맛있게 타는법 shorts',
-          categoryKey: 'gin',
-          tag: '#진토닉 #봄베이 #탱커레이',
-          title: '실패 없는 진토닉 & 진 칵테일 숏폼 🍸',
-          desc: '상큼한 라임과 주니퍼베리 향을 살리는 바텐더들의 진토닉 꿀팁 영상입니다.'
-        },
-        {
-          id: 'topic_sweet',
-          searchQuery: '편의점 칵테일 레시피 깔루아밀크 피치트리 shorts',
-          categoryKey: 'liqueur',
-          tag: '#달달한술 #편의점칵테일 #홈파티',
-          title: '달달하고 도수 낮은 홈바 칵테일 추천 🍹',
-          desc: '깔루아 밀크, 피치트리, 말리부 등 달콤하게 즐기는 칵테일 릴스입니다.'
-        },
-        {
-          id: 'topic_mojito',
-          searchQuery: '모히토 만들기 화이트럼 칵테일 shorts',
-          categoryKey: 'rum',
-          tag: '#모히토 #화이트럼 #바카디',
-          title: '상큼 폭발! 모히토 & 럼 칵테일 만들기 🌿',
-          desc: '집에서도 1분 만에 만드는 청량한 화이트 럼 베이스 칵테일 영상입니다.'
-        },
-        {
-          id: 'topic_tequila',
-          searchQuery: '데킬라 칵테일 팔로마 마가리타 레시피 shorts',
-          categoryKey: 'tequila',
-          tag: '#데킬라 #팔로마 #마가리타',
-          title: '상큼한 시트러스 매력, 데킬라 칵테일 릴스 🍋',
-          desc: '호세 쿠엘보·돈 훌리오로 만드는 팔로마와 마가리타 레시피 모음입니다.'
-        },
-        {
-          id: 'topic_vodka',
-          searchQuery: '보드카 칵테일 모스코뮬 스크류드라이버 shorts',
-          categoryKey: 'vodka',
-          tag: '#보드카 #모스코뮬 #앱솔루트',
-          title: '보드카 한 병으로 만드는 만능 칵테일 ❄️',
-          desc: '앱솔루트·스미노프로 간편하게 섞어 마시는 인기 보드카 칵테일 영상입니다.'
-        },
-        {
-          id: 'topic_whiskey_rec',
-          searchQuery: '가성비 위스키 추천 입문 싱글몰트 shorts',
-          categoryKey: 'whiskey',
-          tag: '#위스키추천 #가성비위스키 #싱글몰트',
-          title: '주류 전문가들의 가성비 & 입문 위스키 추천 🥃',
-          desc: '마트·편의점·리쿼샵에서 꼭 사야 할 위스키 리뷰 숏폼을 보여드립니다.'
-        }
-      ];
+  const reelsView = document.getElementById('view-alcohol-reels');
+  if (!reelsView) return;
 
-      function shuffleArray(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
+  let playlistQueue = [];
+  let currentIdx = 0;
+  let isLoading = false;
+
+  const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+  async function loadShortsFromYouTube(forceRefresh = false) {
+    if (!forceRefresh) {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        playlistQueue = shuffle(JSON.parse(cached));
+        return;
       }
+    }
+    const results = await Promise.all(
+      QUERIES.map(async (q) => {
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true&regionCode=KR&maxResults=10&q=${encodeURIComponent(q)}&key=${YT_API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        return (data.items || []).map((item) => ({
+          videoId: item.id.videoId,
+          title: item.snippet.title,
+          channel: item.snippet.channelTitle,
+          tag: `#${q.replace(' #shorts', '').replace(/\s+/g, '')}`
+        }));
+      })
+    );
+    const unique = Array.from(new Map(results.flat().map((v) => [v.videoId, v])).values());
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(unique));
+    playlistQueue = shuffle(unique);
+  }
 
-      let playlistQueue = shuffleArray(ALCOHOL_REEL_TOPICS);
-      let currentIdx = 0;
-      let autoPlayNext = true;
-      const likedReels = new Set();
-      let activeYtPlayer = null;
+  function goNext(step = 1) {
+    if (!playlistQueue.length) return;
+    currentIdx = (currentIdx + step + playlistQueue.length) % playlistQueue.length;
+    window.renderAlcoholReelView();
+  }
 
-      // file:// 프로토콜 여부 체크 (오류 153 방지)
-      const isLocalFileProtocol = window.location.protocol === 'file:';
-
-      if (!isLocalFileProtocol && !window.YT) {
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(tag);
+  window.renderAlcoholReelView = async function () {
+    if (!playlistQueue.length && !isLoading) {
+      isLoading = true;
+      reelsView.innerHTML = `<div style="text-align:center; padding:40px;">⏳ 술 쇼츠 불러오는 중...</div>`;
+      try {
+        await loadShortsFromYouTube();
+      } catch (err) {
+        reelsView.innerHTML = `<div style="text-align:center; padding:40px; color:#ff6b6b;">❌ API 오류: ${err.message}</div>`;
+        isLoading = false;
+        return;
       }
+      isLoading = false;
+    }
 
-      let wheelLock = false;
-      let touchStartY = 0;
+    const item = playlistQueue[currentIdx];
+    if (!item) return;
 
-      function goNextReel(direction = 'next') {
-        const cardEl = reelsView.querySelector('.reels-card');
-        if (cardEl) {
-          cardEl.classList.add(direction === 'next' ? 'slide-up' : 'slide-down');
-        }
-        setTimeout(() => {
-          currentIdx = direction === 'next'
-            ? (currentIdx + 1) % playlistQueue.length
-            : (currentIdx - 1 + playlistQueue.length) % playlistQueue.length;
-          window.renderAlcoholReelView();
-        }, 160);
-      }
+    const embedSrc = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&mute=1&loop=1&playlist=${item.videoId}&rel=0&playsinline=1`;
 
-      reelsView.addEventListener('wheel', (e) => {
-        if (reelsView.classList.contains('hidden')) return;
-        if (Math.abs(e.deltaY) < 28) return;
-        e.preventDefault();
-        if (wheelLock) return;
-        wheelLock = true;
-        setTimeout(() => { wheelLock = false; }, 650);
-        goNextReel(e.deltaY > 0 ? 'next' : 'prev');
-      }, { passive: false });
-
-      reelsView.addEventListener('touchstart', (e) => {
-        touchStartY = e.touches[0].clientY;
-      }, { passive: true });
-
-      reelsView.addEventListener('touchend', (e) => {
-        const deltaY = touchStartY - e.changedTouches[0].clientY;
-        if (Math.abs(deltaY) > 55) goNextReel(deltaY > 0 ? 'next' : 'prev');
-      }, { passive: true });
-
-      window.renderAlcoholReelView = function () {
-        const item = playlistQueue[currentIdx];
-        if (!item) return;
-
-        if (activeYtPlayer && typeof activeYtPlayer.destroy === 'function') {
-          try { activeYtPlayer.destroy(); } catch (e) {}
-          activeYtPlayer = null;
-        }
-
-        const isLiked = likedReels.has(item.id);
-        const catLabel = categoryLabels[item.categoryKey] || '추천 주류';
-        const encodedQuery = encodeURIComponent(item.searchQuery);
-        const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodedQuery}&sp=EgIYAQ%253D%253D`;
-        const embedSrc = `https://www.youtube.com/embed?listType=search&list=${encodedQuery}&autoplay=1&mute=0&rel=0&playsinline=1&enablejsapi=1`;
-
-        const videoAreaHtml = isLocalFileProtocol
-          ? `
-            <div class="reels-file-fallback">
-              <div style="font-size:44px;">📺</div>
-              <h4>로컬 파일(file://) 보안 안내</h4>
-              <p>
-                현재 파일을 직접 더블클릭(<code>file://</code>)으로 여셔서<br>
-                유튜브 정책상 인앱 재생(오류 153)이 차단됩니다.<br><br>
-                <b>VS Code의 [Go Live]</b>로 실행하시면 바로 재생되며,<br>
-                지금은 아래 버튼으로 유튜브 쇼츠를 바로 보실 수 있습니다!
-              </p>
-              <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer" class="reels-ctrl-btn primary" style="text-decoration:none; padding:12px 20px; flex:none;">
-                🎬 '${item.tag.split(' ')[0]}' 유튜브 쇼츠 바로 열기 ↗
-              </a>
-            </div>
-          `
-          : `
-            <iframe
-              id="alcohol-reel-iframe"
-              src="${embedSrc}"
-              title="${item.title}"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-            </iframe>
-            <div class="reels-scroll-hint">🖱️ 휠 스크롤 또는 ⬆️⬇️ 버튼으로 다음 영상</div>
-          `;
-
-        reelsView.innerHTML = `
-          <div class="reels-wrapper">
-            <div class="reels-top-bar">
-              <div>
-                <h2 style="margin:0; font-size:19px;">🎬 자동 술 릴스 피드</h2>
-                <small class="guide-text">스크롤(휠)을 내리면 다음 술 영상으로 전환됩니다 (${currentIdx + 1}/${playlistQueue.length})</small>
-              </div>
-              <div class="reels-top-actions">
-                <button type="button" id="btn-toggle-auto-reel" class="reels-auto-toggle ${autoPlayNext ? 'on' : ''}">
-                  ${autoPlayNext ? '🔁 자동넘김 ON' : '⏸️ 자동넘김 OFF'}
-                </button>
-                <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 섞기</button>
-              </div>
-            </div>
-
-            <div class="reels-card">
-              <div class="reels-video-frame">
-                ${videoAreaHtml}
-              </div>
-
-              <div class="reels-info-panel">
-                <span class="reels-tag-pill">${item.tag}</span>
-                <h3>${item.title}</h3>
-                <p>${item.desc}</p>
-
-                <div class="reels-controls-row">
-                  <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전 릴스</button>
-                  <button type="button" id="btn-like-reel" class="reels-ctrl-btn ${isLiked ? 'liked' : ''}">
-                    ${isLiked ? '❤️ 좋아요됨' : '🤍 좋아요'}
-                  </button>
-                  <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">⬇️ 다음 릴스</button>
-                </div>
-
-                <div class="reels-controls-row" style="margin-top:8px;">
-                  <button type="button" id="btn-reel-go-cat" class="reels-ctrl-btn">🍾 '${catLabel}' 술 보러가기</button>
-                  <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer" class="reels-ctrl-btn" style="text-align:center; text-decoration:none; display:inline-block;">
-                    📺 유튜브 앱에서 보기 ↗
-                  </a>
-                </div>
-              </div>
+    reelsView.innerHTML = `
+      <div class="reels-wrapper">
+        <div class="reels-top-bar">
+          <div>
+            <h2 style="margin:0; font-size:19px;">🎬 실시간 술 쇼츠 피드 (${currentIdx + 1}/${playlistQueue.length})</h2>
+          </div>
+          <div class="reels-top-actions">
+            <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 순서 섞기</button>
+          </div>
+        </div>
+        <div class="reels-card">
+          <div class="reels-video-frame">
+            <iframe src="${embedSrc}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="reels-info-panel">
+            <span class="reels-tag-pill">${item.tag}</span>
+            <h3>${item.title}</h3>
+            <p>채널: ${item.channel}</p>
+            <div class="reels-controls-row">
+              <button type="button" id="btn-prev-reel" class="reels-ctrl-btn">⬆️ 이전</button>
+              <button type="button" id="btn-next-reel" class="reels-ctrl-btn primary">⬇️ 다음 랜덤 쇼츠</button>
             </div>
           </div>
-        `;
+        </div>
+      </div>
+    `;
 
-        if (!isLocalFileProtocol) {
-          const iframeEl = document.getElementById('alcohol-reel-iframe');
-          if (iframeEl && window.YT && window.YT.Player) {
-            try {
-              activeYtPlayer = new window.YT.Player('alcohol-reel-iframe', {
-                events: {
-                  onStateChange: (event) => {
-                    if (event.data === 0 && autoPlayNext && !reelsView.classList.contains('hidden')) {
-                      goNextReel('next');
-                    }
-                  },
-                  onError: () => {
-                    if (autoPlayNext && !reelsView.classList.contains('hidden')) {
-                      goNextReel('next');
-                    }
-                  }
-                }
-              });
-            } catch (err) {}
-          }
-        }
-
-        document.getElementById('btn-toggle-auto-reel').addEventListener('click', () => {
-          autoPlayNext = !autoPlayNext;
-          window.renderAlcoholReelView();
-          showToast(autoPlayNext ? '🔁 영상 종료 시 자동으로 다음 릴스로 넘어갑니다.' : '⏸️ 자동 다음 릴스 넘김이 꺼졌습니다.');
-        });
-
-        document.getElementById('btn-prev-reel').addEventListener('click', () => goNextReel('prev'));
-        document.getElementById('btn-next-reel').addEventListener('click', () => goNextReel('next'));
-
-        document.getElementById('btn-shuffle-reels').addEventListener('click', () => {
-          playlistQueue = shuffleArray(ALCOHOL_REEL_TOPICS);
-          currentIdx = 0;
-          window.renderAlcoholReelView();
-          showToast('🔀 술 관련 추천 릴스 순서를 새로 섞었습니다!');
-        });
-
-        document.getElementById('btn-like-reel').addEventListener('click', () => {
-          if (likedReels.has(item.id)) likedReels.delete(item.id);
-          else likedReels.add(item.id);
-          window.renderAlcoholReelView();
-        });
-
-        document.getElementById('btn-reel-go-cat').addEventListener('click', () => {
-          switchTab('view-browse');
-          const catCard = document.querySelector(`#category-grid .ingredient-card[data-category="${item.categoryKey}"]`);
-          if (catCard) catCard.click();
-        });
-      };
-    })();
+    document.getElementById('btn-prev-reel').onclick = () => goNext(-1);
+    document.getElementById('btn-next-reel').onclick = () => goNext(1);
+    document.getElementById('btn-shuffle-reels').onclick = () => {
+      playlistQueue = shuffle(playlistQueue);
+      currentIdx = 0;
+      window.renderAlcoholReelView();
+    };
+  };
+})();
 
     // ==========================================
     // NEWCLEAR 모달 이벤트
