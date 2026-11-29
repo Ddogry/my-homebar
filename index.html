@@ -4276,7 +4276,8 @@
           <div class="reels-card">
             <div class="reels-video-frame">
               <iframe
-                src="https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(reel.searchQuery)}&autoplay=0&rel=0"
+                src="https://www.youtube-nocookie.com/embed/${reel.videoId}?rel=0"
+referrerpolicy="strict-origin-when-cross-origin"
                 title="${reel.title}"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowfullscreen>
