@@ -119,7 +119,7 @@
     <p class="guide-text">술을 클릭해 오른쪽 바구니에 담은 뒤, <b>'내 술장으로 옮기기'</b>를 눌러 확정하세요.</p>
 
     <div class="cabinet-layout">
-      <!-- 왼쪽: 술 카테고리 + 세부 20종 목록 -->
+      <!-- 왼쪽: 술 카테고리 + 세부 30종 목록 -->
       <div class="cabinet-main">
         <!-- ▼ [관리자 전용] 술 카탈로그 추가 패널 -->
         <div id="admin-liquor-panel" class="admin-liquor-panel hidden">
@@ -385,7 +385,7 @@
       </div>
       <div class="admin-stat-card">
         <span>🍾 등록된 술 종류</span>
-        <strong id="admin-stat-liquors">140종</strong>
+        <strong id="admin-stat-liquors">210종</strong>
       </div>
       <div class="admin-stat-card">
         <span>📸 전체 게시글</span>
@@ -2798,7 +2798,7 @@
       localStorage.removeItem('myHomebarDeletedLiquorIds');
       applySavedCatalogChanges();
       renderAdminDashboard();
-      showToast('🔄 기본 술 140종 카탈로그가 원래대로 복구되었습니다.');
+      showToast('🔄 기본 술 210종 카탈로그가 원래대로 복구되었습니다.');
     });
   }
 
@@ -3098,7 +3098,7 @@
 
 <script>
   // ==========================================
-  // [관리자 고도화] 카테고리별 20종 복구 · 실행취소(Undo) · 휴지통 · 백업
+  // [관리자 고도화] 카테고리별 30종 복구 · 실행취소(Undo) · 휴지통 · 백업
   // ==========================================
   (function setupAdminCatalogRecovery() {
     let lastDeletedRecord = null;
@@ -3224,17 +3224,17 @@
       showToast(`🔄 '${catName}' 카테고리를 처음 기본 20종으로 복구했습니다!`);
     }
 
-    // 5. 전체 7개 카테고리 모두 처음 기본 20종씩(총 140종)으로 일괄 복구
+    // 5. 전체 7개 카테고리 모두 처음 기본 20종씩(총 210종)으로 일괄 복구
     function restoreAllCategoriesTo20() {
       if (!isAdmin()) return;
-      if (!confirm('7개 카테고리 모두 처음 기본 20종씩(총 140종)으로 되돌릴까요?\n(삭제했던 기본 술이 모두 복원됩니다.)')) {
+      if (!confirm('7개 카테고리 모두 처음 기본 20종씩(총 210종)으로 되돌릴까요?\n(삭제했던 기본 술이 모두 복원됩니다.)')) {
         return;
       }
       localStorage.removeItem('myHomebarCustomLiquors');
       localStorage.removeItem('myHomebarDeletedLiquorIds');
       undoToastEl.classList.remove('show');
       refreshAllCatalogViews();
-      showToast('🔄 모든 카테고리가 처음 기본 20종씩(총 140종)으로 복구되었습니다!');
+      showToast('🔄 모든 카테고리가 처음 기본 20종씩(총 210종)으로 복구되었습니다!');
     }
 
     // 6. 개별 삭제된 기본 술 1병 복원
@@ -3260,8 +3260,8 @@
       quickBar.innerHTML = `
         <span style="font-size:0.85rem; color:#64748b;">💡 실수로 술을 지웠나요?</span>
         <div class="admin-quick-recovery-btns">
-          <button type="button" class="admin-rec-btn warning" id="quick-restore-current-cat-btn">🔄 현재 카테고리 20종 복구</button>
-          <button type="button" class="admin-rec-btn primary" id="quick-restore-all-20-btn">🔄 전체 7종 기본 20개씩 복구 (140종)</button>
+          <button type="button" class="admin-rec-btn warning" id="quick-restore-current-cat-btn">🔄 현재 카테고리 30종 복구</button>
+          <button type="button" class="admin-rec-btn primary" id="quick-restore-all-20-btn">🔄 전체 7종 기본 30개씩 복구 (210종)</button>
         </div>
       `;
       adminLiqPanel.appendChild(quickBar);
@@ -3317,7 +3317,7 @@
               </span>
             </div>
             <button type="button" class="admin-rec-btn ${isExact20 ? '' : 'warning'}" data-restore-cat="${catKey}" ${isExact20 ? 'disabled' : ''}>
-              ${isExact20 ? '✔ 기본 20종 유지중' : `🔄 ${catName} 20종으로 복구`}
+              ${isExact20 ? '✔ 기본 30종 유지중' : `🔄 ${catName} 20종으로 복구`}
             </button>
           </div>
         `;
@@ -3347,12 +3347,12 @@
       card.innerHTML = `
         <div class="admin-recovery-header">
           <div>
-            <h3>🔄 술 카탈로그 20종 복구 & 백업 관리</h3>
+            <h3>🔄 술 카탈로그 30종 복구 & 백업 관리</h3>
             <p style="margin:4px 0 0; font-size:0.86rem; color:#64748b;">실수로 삭제한 술을 카테고리별 20종으로 되돌리거나, 삭제된 술만 골라 복원할 수 있습니다.</p>
           </div>
           <div class="admin-quick-recovery-btns">
             <button type="button" class="admin-rec-btn" id="admin-export-catalog-btn">💾 카탈로그 백업 저장</button>
-            <button type="button" class="admin-rec-btn primary" id="admin-restore-all-20-main-btn">🔄 전체 기본 20개씩 복구 (140종)</button>
+            <button type="button" class="admin-rec-btn primary" id="admin-restore-all-20-main-btn">🔄 전체 기본 30개씩 복구 (210종)</button>
           </div>
         </div>
 
@@ -3619,7 +3619,7 @@
 
 <script>
   // ==========================================
-  // [관리자 고도화] 카테고리별 20종 복구 · 실행취소(Undo) · 휴지통 · 백업
+  // [관리자 고도화] 카테고리별 30종 복구 · 실행취소(Undo) · 휴지통 · 백업
   // ==========================================
   (function setupAdminCatalogRecovery() {
     let lastDeletedRecord = null;
@@ -3745,17 +3745,17 @@
       showToast(`🔄 '${catName}' 카테고리를 처음 기본 20종으로 복구했습니다!`);
     }
 
-    // 5. 전체 7개 카테고리 모두 처음 기본 20종씩(총 140종)으로 일괄 복구
+    // 5. 전체 7개 카테고리 모두 처음 기본 20종씩(총 210종)으로 일괄 복구
     function restoreAllCategoriesTo20() {
       if (!isAdmin()) return;
-      if (!confirm('7개 카테고리 모두 처음 기본 20종씩(총 140종)으로 되돌릴까요?\n(삭제했던 기본 술이 모두 복원됩니다.)')) {
+      if (!confirm('7개 카테고리 모두 처음 기본 20종씩(총 210종)으로 되돌릴까요?\n(삭제했던 기본 술이 모두 복원됩니다.)')) {
         return;
       }
       localStorage.removeItem('myHomebarCustomLiquors');
       localStorage.removeItem('myHomebarDeletedLiquorIds');
       undoToastEl.classList.remove('show');
       refreshAllCatalogViews();
-      showToast('🔄 모든 카테고리가 처음 기본 20종씩(총 140종)으로 복구되었습니다!');
+      showToast('🔄 모든 카테고리가 처음 기본 20종씩(총 210종)으로 복구되었습니다!');
     }
 
     // 6. 개별 삭제된 기본 술 1병 복원
@@ -3781,8 +3781,8 @@
       quickBar.innerHTML = `
         <span style="font-size:0.85rem; color:#64748b;">💡 실수로 술을 지웠나요?</span>
         <div class="admin-quick-recovery-btns">
-          <button type="button" class="admin-rec-btn warning" id="quick-restore-current-cat-btn">🔄 현재 카테고리 20종 복구</button>
-          <button type="button" class="admin-rec-btn primary" id="quick-restore-all-20-btn">🔄 전체 7종 기본 20개씩 복구 (140종)</button>
+          <button type="button" class="admin-rec-btn warning" id="quick-restore-current-cat-btn">🔄 현재 카테고리 30종 복구</button>
+          <button type="button" class="admin-rec-btn primary" id="quick-restore-all-20-btn">🔄 전체 7종 기본 30개씩 복구 (210종)</button>
         </div>
       `;
       adminLiqPanel.appendChild(quickBar);
@@ -3838,7 +3838,7 @@
               </span>
             </div>
             <button type="button" class="admin-rec-btn ${isExact20 ? '' : 'warning'}" data-restore-cat="${catKey}" ${isExact20 ? 'disabled' : ''}>
-              ${isExact20 ? '✔ 기본 20종 유지중' : `🔄 ${catName} 20종으로 복구`}
+              ${isExact20 ? '✔ 기본 30종 유지중' : `🔄 ${catName} 20종으로 복구`}
             </button>
           </div>
         `;
@@ -3868,12 +3868,12 @@
       card.innerHTML = `
         <div class="admin-recovery-header">
           <div>
-            <h3>🔄 술 카탈로그 20종 복구 & 백업 관리</h3>
+            <h3>🔄 술 카탈로그 30종 복구 & 백업 관리</h3>
             <p style="margin:4px 0 0; font-size:0.86rem; color:#64748b;">실수로 삭제한 술을 카테고리별 20종으로 되돌리거나, 삭제된 술만 골라 복원할 수 있습니다.</p>
           </div>
           <div class="admin-quick-recovery-btns">
             <button type="button" class="admin-rec-btn" id="admin-export-catalog-btn">💾 카탈로그 백업 저장</button>
-            <button type="button" class="admin-rec-btn primary" id="admin-restore-all-20-main-btn">🔄 전체 기본 20개씩 복구 (140종)</button>
+            <button type="button" class="admin-rec-btn primary" id="admin-restore-all-20-main-btn">🔄 전체 기본 30개씩 복구 (210종)</button>
           </div>
         </div>
 
