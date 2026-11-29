@@ -1493,6 +1493,14 @@
     const tabViews = document.querySelectorAll('.tab-view');
 
     function switchTab(targetId) {
+      function switchTab(targetId) {
+  // 다른 탭으로 이동할 때 열려 있던 프로필 모달/화면 강제 숨김
+  document.querySelectorAll('.profile-modal, #user-profile-modal, #friend-profile-modal, .profile-view').forEach(el => {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  });
+
+  // ... 기존 switchTab 코드 유지 ...
       tabButtons.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.target === targetId);
       });
