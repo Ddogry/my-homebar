@@ -2845,7 +2845,7 @@
         if (allowAdminException && loginIdEl && loginIdEl.value.trim() === '관리자') {
           return;
         }
-        const onlyEnglish = inputEl.value.replace(/[^a-zA-Z]/g, '');
+        const onlyEnglish = inputEl.value.replace(/[^a-zA-Z0-9]/g, '');
         if (inputEl.value !== onlyEnglish) {
           inputEl.value = onlyEnglish;
           if (errorEl) {
