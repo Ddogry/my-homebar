@@ -3884,10 +3884,13 @@
     myProfileView.className = 'tab-view hidden';
     containerEl.appendChild(myProfileView);
 
-    profileTabBtn.addEventListener('click', () => {
-      switchTab('view-my-profile');
-      renderMyProfileView();
-    });
+profileTabBtn.addEventListener('click', () => {
+   document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+   document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+   profileTabBtn.classList.add('active');
+   myProfileView.classList.remove('hidden');
+   renderMyProfileView();
+ });
 
     // 3. '내 프로필' 화면 렌더링 (꾸미기 + 취향 분석 + 랜덤 추천 + 내 방명록)
     function renderMyProfileView() {
