@@ -1,549 +1,3 @@
-
-/* =========================
-   1. RESET & VARIABLES
-
-:root {
-  --bg: #11110f;
-  --surface: #1b1b18;
-  --surface-light: #25251f;
-  --text: #f4f0e8;
-  --muted: #99958a;
-  --accent: #c49a55;
-  --border: rgba(255, 255, 255, 0.1);
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', 'Noto Sans KR', sans-serif;
-  line-height: 1.6;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-input {
-  font: inherit;
-}
-
-/* =========================
-   2. HEADER
-
-.header {
-  width: 100%;
-  min-height: 82px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  background: #11110f;
-}
-
-.logo {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.logo span {
-  color: var(--accent);
-}
-
-.navigation {
-  display: flex;
-  gap: 38px;
-}
-
-.navigation a {
-  color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 1.2px;
-  transition: color 0.2s;
-}
-
-.navigation a:hover {
-  color: var(--accent);
-}
-
-.header-button {
-  padding: 11px 20px;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: 11px;
-  letter-spacing: 1px;
-  transition: 0.2s;
-}
-
-.header-button:hover {
-  background: var(--accent);
-  color: #11110f;
-}
-
-/* =========================
-   3. HERO
-
-.hero {
-  min-height: 590px;
-  padding: 90px 10%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 50px;
-}
-
-.hero-content {
-  flex: 1;
-}
-
-.eyebrow {
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  margin-bottom: 20px;
-}
-
-.hero h1 {
-  font-size: clamp(48px, 6vw, 76px);
-  line-height: 1.1;
-  letter-spacing: -2px;
-  margin-bottom: 25px;
-}
-
-.hero h1 span {
-  color: var(--accent);
-}
-
-.hero-description {
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 2;
-  margin-bottom: 32px;
-}
-
-.main-button {
-  display: inline-block;
-  padding: 15px 25px;
-  background: var(--accent);
-  color: #17140f;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  transition: 0.2s;
-}
-
-.main-button:hover {
-  background: #dfb875;
-  transform: translateY(-2px);
-}
-
-.hero-image {
-  flex: 1;
-  max-width: 470px;
-  height: 340px;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-  background:
-    linear-gradient(135deg, rgba(196,154,85,0.16), rgba(0,0,0,0.4)),
-    #29251e;
-  border: 1px solid rgba(196,154,85,0.3);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-}
-
-.image-placeholder span {
-  color: var(--accent);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: 3px;
-}
-
-.image-placeholder p {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-
-/* =========================
-   4. RECIPE SECTION
-
-.recipes-section {
-  padding: 90px 8%;
-  background: #171714;
-}
-
-.section-heading {
-  margin-bottom: 35px;
-}
-
-.section-heading h2 {
-  font-size: 36px;
-  letter-spacing: -1px;
-}
-
-.search-area {
-  margin-bottom: 35px;
-}
-
-.search-area input {
-  width: 100%;
-  max-width: 600px;
-  padding: 17px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  outline: none;
-}
-
-.search-area input:focus {
-  border-color: var(--accent);
-}
-
-.search-area input::placeholder {
-  color: #77736b;
-}
-
-.filter-title {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  margin-bottom: 15px;
-}
-
-.category-area {
-  margin-bottom: 40px;
-}
-
-.category-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.filter-btn {
-  padding: 10px 22px;
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.filter-btn:hover,
-.filter-btn.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #17140f;
-}
-
-/* =========================
-   5. RECIPE LAYOUT
-
-.recipe-layout {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 45px;
-}
-
-.ingredient-sidebar {
-  padding: 25px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  height: fit-content;
-}
-
-.sidebar-heading {
-  margin-bottom: 25px;
-}
-
-.sidebar-heading h3 {
-  font-size: 22px;
-  margin-bottom: 8px;
-}
-
-.sidebar-heading p:last-child {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-#ingredientCheckboxes {
-  margin-bottom: 20px;
-}
-
-#ingredientCheckboxes label {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  padding: 8px 0;
-}
-
-#resetFilterBtn {
-  width: 100%;
-  padding: 11px;
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: 10px;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-
-#resetFilterBtn:hover {
-  background: var(--accent);
-  color: #17140f;
-}
-
-.recipe-result-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 25px;
-}
-
-.recipe-result-heading h3 {
-  font-size: 22px;
-}
-
-.recipe-result-heading span {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.recipe-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-}
-
-/* Recipe card - JavaScript 연결용 */
-
-.recipe-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  overflow: hidden;
-  transition: transform 0.25s, border-color 0.25s;
-}
-
-.recipe-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--accent);
-}
-
-/* =========================
-   6. BOTTOM BANNER
-
-.journal {
-  padding: 100px 20px;
-  text-align: center;
-  background: #211e18;
-}
-
-.journal h2 {
-  font-size: 44px;
-  line-height: 1.2;
-  margin-bottom: 20px;
-}
-
-.journal > p:not(.eyebrow) {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 2;
-  margin-bottom: 30px;
-}
-
-/* =========================
-   7. FOOTER
-
-.footer {
-  padding: 40px 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--border);
-}
-
-.footer p {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-/* =========================
-   8. RESPONSIVE
-
-@media (max-width: 900px) {
-  .header {
-    padding: 20px 5%;
-  }
-
-  .navigation {
-    gap: 15px;
-  }
-
-  .hero {
-    padding: 70px 7%;
-  }
-
-  .recipe-layout {
-    grid-template-columns: 190px 1fr;
-    gap: 25px;
-  }
-}
-
-@media (max-width: 650px) {
-  .header {
-    flex-wrap: wrap;
-    gap: 18px;
-  }
-
-  .navigation {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .header-button {
-    padding: 9px 12px;
-  }
-
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 65px 7%;
-  }
-
-  .hero-image {
-    width: 100%;
-    max-width: none;
-    height: 240px;
-  }
-
-  .recipes-section {
-    padding: 65px 6%;
-  }
-
-  .recipe-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .recipe-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .recipe-result-heading span {
-    display: none;
-  }
-
-  .journal h2 {
-    font-size: 34px;
-  }
-
-  .footer {
-    flex-direction: column;
-    gap: 15px;
-    text-align: center;
-  }
-}
-
-/* =========================
-   9. HERO IMAGE UPGRADE
-
-.hero-image {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(196, 154, 85, 0.35);
-  background:
-    linear-gradient(
-      90deg,
-      rgba(17, 17, 15, 0.05),
-      rgba(17, 17, 15, 0.25)
-    ),
-    url("assets/images/homebar.jpg") center / cover no-repeat;
-}
-
-.image-placeholder {
-  background: linear-gradient(
-    180deg,
-    transparent 30%,
-    rgba(0, 0, 0, 0.65)
-  );
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: 30px;
-}
-
-.image-placeholder span {
-  font-size: 22px;
-}
-
-.image-placeholder p {
-  color: #e0d4c0;
-}
-
-/* =========================
-   10. RECIPE CARD DESIGN
-
-.recipe-card {
-  position: relative;
-  min-height: 260px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 25px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.05) 10%,
-      rgba(0, 0, 0, 0.85) 100%
-    ),
-    var(--surface-light);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-}
-
-.recipe-card h3 {
-  color: var(--text);
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-
-.recipe-card p {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.recipe-card:hover {
-  border-color: var(--accent);
-}
-
-.recipe-card img {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
-}
 /* 전체 컨테이너 */
 .liquor-cabinet-container {
   max-width: 600px;
@@ -627,12 +81,14 @@ input {
   color: #ff5722;
   font-weight: 700;
 }
+
 /* 이미지 크기 강제 고정 */
 .image-wrapper img {
   width: 40px;
   height: 40px;
   object-fit: contain; /* 이미지가 찌그러지지 않게 비율 유지 */
 }
+
 /* ==============================
    다크모드 스위치 버튼 스타일
 .header-area {
@@ -938,13 +394,14 @@ body.dark-mode .empty-msg {
   }
 }
 
-/* 상단 탭 메뉴 ('술 고르기' / '내 술장') */
+/* 상단 탭 메뉴 ('술 고르기' / '내 술장' / '친구 술장' / 'AI 바텐더') */
 .top-nav-tabs {
   display: flex;
   gap: 10px;
   margin-bottom: 20px;
   border-bottom: 2px solid #e5e7eb;
   padding-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .nav-tab-btn {
@@ -1164,7 +621,291 @@ body.dark-mode .empty-cabinet-box {
 }
 
 /* ==========================================
-   [탭 3] AI 바텐더 & 사이트 외 술 추천 카드 스타일
+   [탭 3] 친구 추가 & 친구 술장 보기 스타일
+   ========================================== */
+.friend-add-card {
+  background-color: #f8f9fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+
+.friend-add-form {
+  display: flex;
+  gap: 10px;
+}
+
+.friend-add-form input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+}
+
+.friend-add-form input:focus {
+  border-color: #ff9800;
+}
+
+.friend-add-msg {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.friend-add-msg.hidden {
+  display: none;
+}
+
+.friend-add-msg.error {
+  color: #ef4444;
+}
+
+.friend-add-msg.success {
+  color: #16a34a;
+}
+
+.friend-suggest-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #d1d5db;
+}
+
+.friend-suggest-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.friend-suggest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.friend-suggest-chip {
+  padding: 6px 12px;
+  border: 1px solid #ff9800;
+  border-radius: 20px;
+  background-color: rgba(255, 152, 0, 0.08);
+  color: #d97706;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.friend-suggest-chip:hover {
+  background-color: #ff9800;
+  color: #ffffff;
+}
+
+.friend-section-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.friends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.friend-card {
+  background-color: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.friend-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.friend-card.active {
+  border-color: #ff9800;
+  background-color: rgba(255, 152, 0, 0.06);
+}
+
+.friend-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.friend-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ff9800;
+  flex-shrink: 0;
+}
+
+.friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.friend-info strong {
+  font-size: 15px;
+}
+
+.friend-info span {
+  font-size: 12px;
+  color: #777;
+}
+
+.friend-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.friend-view-btn {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ff9800;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.friend-view-btn:hover {
+  background-color: #e68900;
+}
+
+.friend-delete-btn {
+  padding: 8px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.friend-delete-btn:hover {
+  background-color: #fee2e2;
+}
+
+/* 선택한 친구의 술장 상세 영역 */
+.friend-cabinet-section {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 14px;
+  background-color: #f8f9fa;
+  border: 2px solid #ff9800;
+}
+
+.friend-cabinet-section.hidden {
+  display: none;
+}
+
+.friend-cabinet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.friend-cabinet-owner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.friend-owner-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ff9800;
+}
+
+.friend-cabinet-owner h3 {
+  margin: 0 0 2px;
+  font-size: 18px;
+}
+
+.friend-copy-liquor-btn {
+  margin-top: 4px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 20px;
+  background-color: #ff9800;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.friend-copy-liquor-btn:hover {
+  background-color: #e68900;
+}
+
+/* 친구 기능 다크모드 대응 */
+body.dark-mode .friend-add-card,
+body.dark-mode .friend-cabinet-section {
+  background-color: #1e1e1e;
+  border-color: #444;
+}
+
+body.dark-mode .friend-cabinet-section {
+  border-color: #ff9800;
+}
+
+body.dark-mode .friend-add-form input {
+  background-color: #2a2a2a;
+  border-color: #555;
+  color: #ffffff;
+}
+
+body.dark-mode .friend-suggest-wrap,
+body.dark-mode .friend-cabinet-header {
+  border-color: #444;
+}
+
+body.dark-mode .friend-suggest-label,
+body.dark-mode .friend-info span {
+  color: #aaa;
+}
+
+body.dark-mode .friend-card {
+  background-color: #1e1e1e;
+  border-color: #444;
+  color: #f1f1f1;
+}
+
+body.dark-mode .friend-card.active {
+  border-color: #ff9800;
+  background-color: rgba(255, 152, 0, 0.12);
+}
+
+body.dark-mode .friend-suggest-chip {
+  color: #fbbf24;
+  border-color: #fbbf24;
+}
+
+/* ==========================================
+   [탭 4] AI 바텐더 & 사이트 외 술 추천 카드 스타일
    ========================================== */
 .ai-header {
   display: flex;
@@ -1690,4 +1431,885 @@ body.dark-mode .profile-divider {
 body.dark-mode .logout-btn {
   background-color: #374151;
   color: #f3f4f6;
+}
+
+/* ==========================================
+   친구 요청 수락/거절 & 오늘 마신 술(인스타 피드) 스타일
+   ========================================== */
+.friend-requests-box {
+  background-color: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.friend-requests-box.hidden {
+  display: none;
+}
+
+.friend-requests-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.friend-req-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background-color: #ffffff;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.friend-req-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.friend-req-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ff9800;
+}
+
+.friend-req-user div {
+  display: flex;
+  flex-direction: column;
+}
+
+.friend-req-user span {
+  font-size: 12px;
+  color: #777;
+}
+
+.friend-req-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.req-accept-btn {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2ecc71;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.req-accept-btn:hover {
+  background-color: #27ae60;
+}
+
+.req-reject-btn {
+  padding: 7px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.friend-suggest-chip.sent {
+  opacity: 0.65;
+  cursor: default;
+  border-color: #9ca3af;
+  color: #6b7280;
+  background-color: transparent;
+}
+
+/* [탭 4] 오늘 마신 술 (인스타 피드) */
+.feed-create-card {
+  max-width: 680px;
+  margin: 0 auto 28px;
+  background-color: #f8f9fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.feed-form-top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.feed-photo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.feed-photo-preview {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #ff9800;
+}
+
+.feed-photo-preview.hidden {
+  display: none;
+}
+
+.feed-photo-label {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px dashed #ff9800;
+  border-radius: 10px;
+  background-color: rgba(255, 152, 0, 0.08);
+  color: #d97706;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.feed-inputs-col {
+  flex: 1;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feed-liquor-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.feed-liquor-row input {
+  flex: 1;
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.feed-cabinet-picker {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 13px;
+  background-color: #ffffff;
+}
+
+.feed-inputs-col textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.feed-submit-btn {
+  align-self: flex-end;
+}
+
+.feed-posts-list {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.insta-post-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.insta-post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+}
+
+.insta-author-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.insta-author-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ff9800;
+}
+
+.insta-author-info div {
+  display: flex;
+  flex-direction: column;
+}
+
+.insta-author-info strong {
+  font-size: 14px;
+}
+
+.insta-author-info span {
+  font-size: 12px;
+  color: #777;
+}
+
+.insta-delete-post-btn {
+  padding: 5px 10px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.insta-post-img-wrap {
+  width: 100%;
+  background-color: #111827;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.insta-post-img {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
+.insta-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 6px;
+}
+
+.insta-like-btn {
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  background-color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.insta-like-btn.liked {
+  border-color: #fda4af;
+  background-color: #fff1f2;
+  color: #e11d48;
+}
+
+.insta-comment-count {
+  font-size: 13px;
+  color: #555;
+}
+
+.insta-liked-by {
+  padding: 2px 16px 6px;
+  font-size: 12px;
+  color: #555;
+}
+
+.insta-post-content {
+  padding: 6px 16px 12px;
+}
+
+.insta-drink-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #d97706;
+  background-color: #fef3c7;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.insta-post-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.insta-comments-section {
+  border-top: 1px solid #f3f4f6;
+  padding: 12px 16px 14px;
+  background-color: #fafafa;
+}
+
+.insta-comment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.insta-comment-body strong {
+  margin-right: 6px;
+}
+
+.insta-comment-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.insta-del-comment-btn {
+  border: none;
+  background: none;
+  color: #ef4444;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.insta-comment-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.insta-comment-form input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  font-size: 13px;
+  outline: none;
+}
+
+.insta-comment-form button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 20px;
+  background-color: #ff9800;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 다크모드 대응 */
+body.dark-mode .friend-requests-box {
+  background-color: #292215;
+  border-color: #d97706;
+}
+
+body.dark-mode .friend-req-item,
+body.dark-mode .feed-create-card,
+body.dark-mode .insta-post-card {
+  background-color: #1e1e1e;
+  border-color: #444;
+  color: #f1f1f1;
+}
+
+body.dark-mode .feed-liquor-row input,
+body.dark-mode .feed-cabinet-picker,
+body.dark-mode .feed-inputs-col textarea,
+body.dark-mode .insta-comment-form input {
+  background-color: #2a2a2a;
+  border-color: #555;
+  color: #ffffff;
+}
+
+body.dark-mode .insta-comments-section {
+  background-color: #181818;
+  border-top-color: #333;
+}
+
+body.dark-mode .insta-like-btn {
+  background-color: #2a2a2a;
+  border-color: #555;
+  color: #eee;
+}
+
+body.dark-mode .insta-like-btn.liked {
+  background-color: rgba(225, 29, 72, 0.2);
+  border-color: #fb7185;
+  color: #fda4af;
+}
+
+body.dark-mode .insta-author-info span,
+body.dark-mode .insta-comment-count,
+body.dark-mode .insta-liked-by,
+body.dark-mode .friend-req-user span {
+  color: #aaa;
+}
+
+/* ==========================================
+   관리자 계정 & 관리자 센터 스타일
+   ========================================== */
+.admin-role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-role-badge.hidden {
+  display: none;
+}
+
+.global-notice-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.global-notice-banner.hidden {
+  display: none;
+}
+
+.notice-pill {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background-color: #f59e0b;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.admin-liquor-panel {
+  background-color: #fef2f2;
+  border: 2px solid #ef4444;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-liquor-panel.hidden {
+  display: none;
+}
+
+.admin-panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #b91c1c;
+}
+
+.admin-panel-title span {
+  font-size: 12px;
+  color: #7f1d1d;
+}
+
+.admin-add-liquor-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-add-liquor-form select,
+.admin-add-liquor-form input {
+  padding: 9px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  font-size: 13px;
+  background-color: #ffffff;
+}
+
+.admin-add-liquor-form input[id="admin-liq-desc"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+.admin-img-upload-btn {
+  padding: 9px 12px;
+  border: 1px dashed #ef4444;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-add-btn {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-add-btn:hover {
+  background-color: #dc2626;
+}
+
+.admin-del-liquor-btn {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-del-liquor-btn:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.admin-stat-card {
+  background-color: #f8f9fa;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-stat-card span {
+  font-size: 13px;
+  color: #666;
+}
+
+.admin-stat-card strong {
+  font-size: 22px;
+  color: #ff9800;
+}
+
+.admin-section-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.admin-section-card h3 {
+  margin: 0 0 8px;
+}
+
+.admin-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.admin-user-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.admin-user-row.banned {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.admin-user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-user-info div {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-user-info span {
+  font-size: 12px;
+  color: #777;
+}
+
+.banned-pill {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: #dc2626;
+  color: #fff;
+  font-size: 11px;
+}
+
+.admin-user-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.admin-ban-btn {
+  padding: 6px 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  background-color: #fffbeb;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-del-user-btn {
+  padding: 6px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.dark-mode .admin-liquor-panel {
+  background-color: #2b1818;
+  border-color: #ef4444;
+}
+
+body.dark-mode .admin-panel-title,
+body.dark-mode .admin-panel-title span {
+  color: #fca5a5;
+}
+
+body.dark-mode .admin-add-liquor-form select,
+body.dark-mode .admin-add-liquor-form input,
+body.dark-mode .admin-img-upload-btn {
+  background-color: #2a2a2a;
+  border-color: #555;
+  color: #ffffff;
+}
+
+body.dark-mode .admin-stat-card,
+body.dark-mode .admin-section-card,
+body.dark-mode .admin-user-row {
+  background-color: #1e1e1e;
+  border-color: #444;
+}
+
+.nav-tab-btn.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   게스트 모드 & 잠금(🔒) UI 스타일
+   ========================================== */
+.guest-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 16px 0 12px;
+  color: #888;
+  font-size: 0.85rem;
+}
+.guest-divider::before,
+.guest-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #ddd;
+}
+.guest-divider span {
+  padding: 0 10px;
+}
+
+.guest-enter-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px dashed #ff9800;
+  border-radius: 10px;
+  background: #fff8ee;
+  color: #d97706;
+  font-weight: 700;
+  font-size: 0.96rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.guest-enter-btn:hover {
+  background: #ff9800;
+  color: #fff;
+  border-style: solid;
+}
+
+.guest-sub-note {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #777;
+  text-align: center;
+}
+
+/* 상단 게스트 체험 배너 */
+.guest-mode-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(90deg, #fff3cd, #ffe8a1);
+  border: 1px solid #f5c242;
+  color: #664d03;
+  padding: 10px 18px;
+  border-radius: 12px;
+  margin: 12px auto;
+  max-width: 1200px;
+  font-size: 0.9rem;
+}
+.guest-mode-banner.hidden {
+  display: none !important;
+}
+.guest-banner-btn {
+  background: #ff9800;
+  color: #fff;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.guest-banner-btn:hover {
+  background: #e68900;
+}
+
+/* 잠금 안내 카드 & 폼 잠금 */
+.guest-lock-box {
+  background: #f8f9fa;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 22px 18px;
+  text-align: center;
+  margin-bottom: 18px;
+  color: #475569;
+}
+.guest-lock-box h4 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: #1e293b;
+}
+.guest-lock-box p {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+}
+.guest-unlock-cta {
+  background: #ff9800;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.guest-unlock-cta:hover {
+  background: #e68900;
+}
+
+.locked-section-dimmed {
+  opacity: 0.52;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* 피드 좋아요 / 댓글 잠금 */
+.insta-like-btn.locked-btn {
+  background: #f1f5f9 !important;
+  color: #94a3b8 !important;
+  border-color: #cbd5e1 !important;
+  cursor: not-allowed !important;
+}
+.insta-comment-form.locked-form input {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+.insta-comment-form.locked-form button {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  cursor: not-allowed !important;
+}
+
+/* 피드 검색 필터 바 */
+.feed-filter-bar {
+  margin-bottom: 16px;
+}
+.feed-filter-bar input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  box-sizing: border-box;
+}
+
+/* 다크모드 대응 */
+body.dark-mode .guest-enter-btn {
+  background: #2a2215;
+  color: #ffb74d;
+}
+body.dark-mode .guest-mode-banner {
+  background: linear-gradient(90deg, #332914, #3d3014);
+  border-color: #7c5e18;
+  color: #fde68a;
+}
+body.dark-mode .guest-lock-box {
+  background: #1e293b;
+  border-color: #475569;
+  color: #cbd5e1;
+}
+body.dark-mode .guest-lock-box h4 {
+  color: #f8fafc;
+}
+body.dark-mode .feed-filter-bar input {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
 }
