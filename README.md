@@ -1,23 +1,25 @@
 # My Homebar
 
 ## 프로젝트 소개
-My Homebar는 웹 기반 홈바 프로젝트입니다.
+My Homebar는 HTML, CSS, JavaScript를 활용하여
+개발한 웹 기반 정보 검색 프로젝트입니다.
+데이터 관리와 사용자 인터페이스 구현을 목표로 합니다.
 
 ## 사용 기술
-- HTML
-- CSS
-- JavaScript
+- HTML: 웹페이지 구조 구성
+- CSS: 화면 디자인 및 레이아웃 구성
+- JavaScript: 검색 및 필터링 기능 구현
+- JSON: 데이터 저장 및 관리
+- Git: 소스 코드 버전 관리
+- GitHub: 팀원 간 협업 및 코드 관리
 
 ## 프로젝트 구조
-- index.html : 웹페이지 구조
-- style.css : 웹페이지 디자인
-- script.js : 웹페이지 동작
-- assets/ : 이미지 및 기타 리소스
-
-## 실행 방법
-1. 프로젝트 폴더를 엽니다.
-2. index.html 파일을 브라우저에서 실행합니다.
-# tools/ - 레시피 데이터 도구 (feature/data-recipes, 담당: 태윤)
+- index.html: 웹페이지 기본 구조
+- style.css: 웹페이지 디자인
+- script.js: 웹페이지 동작 및 기능
+- assets/: 데이터 및 리소스 관리
+- README.md: 프로젝트 설명 및 개발 문서
+ # tools/ - 레시피 데이터 도구 (feature/data-recipes, 담당: 태윤)
 
 이 폴더는 **사이트에 포함되지 않는** 데이터 작업용 도구입니다.
 `index.html`, `style.css`, `script.js`, `assets/data/recipes.json` 은 건드리지 않았습니다.
