@@ -3395,7 +3395,18 @@ const tabButtons = document.querySelectorAll('.nav-tab-btn');
     // ==========================================
 (function setupKoreanAlcoholReels() {
   const YT_API_KEY = 'AIzaSyBObZuRPyQmIgUvahntSE0lGIDf-J7syEg';
-  const QUERIES = ['"술 맞추기" 위스키 #shorts', '"술 조합" 하이볼 #shorts', '"칵테일 레시피" 홈텐딩 #shorts'];
+  // 다양한 키워드 후보군 (새로고침할 때마다 3개씩 랜덤 추출)
+  const QUERY_POOL = [
+    '"술 맞추기" 위스키 #shorts',
+    '"술 조합" 하이볼 #shorts',
+    '"칵테일 레시피" 홈텐딩 #shorts',
+    '"위스키 추천" 입문 #shorts',
+    '"편의점 하이볼" 레시피 #shorts',
+    '"진토닉" 만들기 #shorts',
+    '"혼술" 안주 술 조합 #shorts',
+    '"바텐더" 칵테일 #shorts',
+    '"리큐르" 칵테일 추천 #shorts'
+  ];
   const CACHE_KEY = 'homebar_yt_shorts_cache_v1';
 
   const reelsView = document.getElementById('view-alcohol-reels');
@@ -3417,8 +3428,11 @@ const tabButtons = document.querySelectorAll('.nav-tab-btn');
         return;
       }
     }
+    // 후보군에서 3개 키워드 랜덤 선택
+    const selectedQueries = shuffle(QUERY_POOL).slice(0, 3);
+
     const results = await Promise.all(
-      QUERIES.map(async (q) => {
+      selectedQueries.map(async (q) => {
         const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoDuration=short&videoEmbeddable=true&regionCode=KR&maxResults=10&q=${encodeURIComponent(q)}&key=${YT_API_KEY}`;
         const res = await fetch(url);
         const data = await res.json();
@@ -3466,12 +3480,13 @@ const tabButtons = document.querySelectorAll('.nav-tab-btn');
     }
   }, { passive: true });
 
-  window.renderAlcoholReelView = async function () {
-    if (!playlistQueue.length && !isLoading) {
+  window.renderAlcoholReelView = async function (forceNew = false) {
+    if ((!playlistQueue.length || forceNew) && !isLoading) {
       isLoading = true;
-      reelsView.innerHTML = `<div style="text-align:center; padding:40px;">⏳ 홈바 릴스 불러오는 중...</div>`;
+      reelsView.innerHTML = `<div style="text-align:center; padding:40px;">⏳ 새로운 홈바 릴스 불러오는 중...</div>`;
       try {
-        await loadShortsFromYouTube();
+        await loadShortsFromYouTube(forceNew);
+        currentIdx = 0;
       } catch (err) {
         reelsView.innerHTML = `<div style="text-align:center; padding:40px; color:#ff6b6b;">❌ API 오류: ${err.message}</div>`;
         isLoading = false;
@@ -3493,6 +3508,7 @@ const tabButtons = document.querySelectorAll('.nav-tab-btn');
           </div>
           <div class="reels-top-actions">
             <button type="button" id="btn-shuffle-reels" class="clear-cart-btn">🔀 순서 섞기</button>
+            <button type="button" id="btn-reload-reels" class="clear-cart-btn" style="border-color:#ff9800; color:#d97706; font-weight:700;">🔄 새 영상 불러오기</button>
           </div>
         </div>
         <div class="reels-card">
@@ -3518,7 +3534,10 @@ const tabButtons = document.querySelectorAll('.nav-tab-btn');
     document.getElementById('btn-shuffle-reels').onclick = () => {
       playlistQueue = shuffle(playlistQueue);
       currentIdx = 0;
-      window.renderAlcoholReelView();
+      window.renderAlcoholReelView(false);
+    };
+    document.getElementById('btn-reload-reels').onclick = () => {
+      window.renderAlcoholReelView(true);
     };
   };
 })();
