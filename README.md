@@ -1,92 +1,63 @@
 # My Homebar
-https://ddogry.github.io/my-homebar/
+
+나만의 홈바 술장을 관리하고 다른 사용자들과 취향 및 레시피를 공유하는 웹 애플리케이션입니다.
+
+- **배포 사이트:** https://ddogry.github.io/my-homebar/
+- **총괄 관리자 계정:** 아이디 `관리자` / 비밀번호 `a1234567`
+
+---
+
 ## 프로젝트 소개
-My Homebar는 웹 기반 홈바 프로젝트입니다.
+
+My Homebar는 보유한 주류를 기록·분석하고, 친구들과 술장 및 오늘 마신 술을 공유하며, 칵테일 레시피와 숏폼 영상을 한곳에서 탐색할 수 있는 웹 기반 홈바 플랫폼입니다.
+
+---
+
+## 주요 기능
+
+### 1. 주류 카탈로그 및 내 술장 관리
+- 위스키, 진, 럼, 보드카, 데킬라, 리큐르, 기타 주류 등 총 7개 카테고리 210종의 기본 주류 데이터를 제공합니다.
+- 카테고리 필터링과 검색을 통해 원하는 주류를 찾고 개인 술장에 추가 및 관리할 수 있습니다.
+- 보유 주류의 주종별 비율을 자동으로 분석해 시각화 그래프로 보여주며, 보유 주류 기반 랜덤 추천 기능을 지원합니다.
+
+### 2. 회원 인증 및 사용자 프로필
+- 회원가입, 로그인, 로그아웃 기능과 함께 별도 가입 없이 핵심 기능을 체험할 수 있는 게스트 모드를 지원합니다.
+- 프로필 페이지에서 배너 테마, 상태 메시지, 선호 주종, 자기소개를 설정할 수 있으며 활동 내역에 따라 업적 뱃지가 자동으로 부여됩니다.
+
+### 3. 소셜 피드 및 친구 네트워킹
+- 사용자 간 친구 신청 및 수락 기능을 제공하며, 친구의 술장과 작성 게시글을 통합 조회하고 방명록 댓글을 남길 수 있습니다.
+- 오늘 마신 술을 사진 및 글과 함께 공유하는 소셜 피드 기능을 지원합니다.
+
+### 4. 홈바 릴스 (숏폼 피드)
+- YouTube API와 연동하여 위스키, 하이볼, 칵테일 레시피 관련 숏폼 영상을 실시간으로 불러와 재생합니다.
+- 데스크톱 마우스 휠 스크롤 및 모바일 터치 스와이프 조작을 통해 영상을 연속으로 탐색할 수 있습니다.
+
+### 5. 실시간 클라우드 데이터 동기화
+- Firebase Realtime Database를 연동하여 PC, 태블릿, 스마트폰 등 다양한 기기에서 계정 정보, 술장 데이터, 게시글, 친구 목록, 방명록이 실시간으로 동기화됩니다.
+
+### 6. 총괄 관리자 센터
+- 관리자 전용 대시보드를 통해 주류 카탈로그 신규 항목 추가 및 삭제, 삭제 항목 즉시 실행 취소(Undo)와 휴지통 복원, 카테고리별 기본 데이터(30종씩 총 210종) 일괄 복구 기능을 제공합니다.
+- 보안 코드 인증을 거쳐 전체 데이터베이스를 초기 배포 상태로 되돌리는 시스템 초기화(NEWCLEAR) 기능을 지원합니다.
+
+---
 
 ## 사용 기술
-- HTML
-- CSS
-- JavaScript
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Database:** Firebase Realtime Database, Web LocalStorage
+- **External API:** YouTube Data API, TheCocktailDB API
+- **Deployment:** GitHub Pages
+
+---
 
 ## 프로젝트 구조
-- index.html : 웹페이지 구조
-- style.css : 웹페이지 디자인
-- script.js : 웹페이지 동작
-- assets/ : 이미지 및 기타 리소스
 
-## 실행 방법
-1. 프로젝트 폴더를 엽니다.
-2. index.html 파일을 브라우저에서 실행합니다.
-# tools/ - 레시피 데이터 도구 (feature/data-recipes, 담당: 태윤)
-
-이 폴더는 **사이트에 포함되지 않는** 데이터 작업용 도구입니다.
-`index.html`, `style.css`, `script.js`, `assets/data/recipes.json` 은 건드리지 않았습니다.
-
-## 파일
-
-| 파일 | 용도 |
-|---|---|
-| `build_recipes.py` | TheCocktailDB 공식 API -> `assets/data/recipes.json` + `assets/images/` 생성 |
-| `cocktaildb-api.js` | 브라우저에서 API를 직접 호출해 recipes.json 형식으로 바꿔 주는 모듈 (다한이 `script.js`에 연결) |
-
-## 재료 이름은 한글로 통일
-
-도구는 재료 이름을 한글(`"버번 위스키"`, `"진"`, `"라임"`)로 출력합니다.
-내 술장 체크박스는 재료 이름을 글자 그대로 비교하므로, **기존 `recipes.json`의 영문 재료는 먼저 한글로 바꾼 뒤** 도구를 `--merge`로 실행해야 합니다. (영문/한글이 섞이면 같은 재료의 체크박스가 둘로 갈라짐)
-
-## 1) 데이터 만들기 (build_recipes.py)
-
-레포 최상위 폴더(`index.html`이 있는 곳)에서 실행합니다.
-
-```bash
-pip install requests
-python tools/build_recipes.py --limit 5 --merge     # 먼저 5개만 시험
-python tools/build_recipes.py --limit 60 --merge    # 기존 데이터에 이어붙이기
-```
-
-- `--merge`: 기존 `recipes.json`을 유지하고 새 항목만 추가 (같은 이름은 건너뜀, id는 이어서 부여)
-- `--no-images`: 이미지 다운로드 생략
-- `--include-unmapped`: 번역표에 없는 재료가 있어도 포함
-
-실행이 끝나면 "번역 필요한 재료" 목록이 나옵니다. `ING_KO`(build_recipes.py와 cocktaildb-api.js 둘 다)에 한글 이름을 추가하고 다시 실행하면 더 많이 포함됩니다.
-
-## 2) script.js 에서 API 쓰기 (다한용)
-
-`index.html`에 `script.js`보다 먼저 한 줄을 추가합니다.
-
-```html
-<script src="tools/cocktaildb-api.js"></script>
-<script src="script.js"></script>
-```
-
-`script.js` 에서의 사용 예:
-
-```js
-const local = await (await fetch("assets/data/recipes.json")).json();
-render(local);                                   // 1) 로컬 먼저 즉시 표시
-
-try {
-  const api = await CocktailAPI.fetchAllRecipes(); // 2) API 호출 (36회 요청)
-  state.recipes = CocktailAPI.mergeRecipes(local, api);
-  render();
-} catch (e) {
-  console.error(e);                              // 3) 실패해도 로컬만으로 동작
-}
-
-// 이름 검색만 따로 할 때
-const result = await CocktailAPI.searchByName("margarita");
-```
-
-## 데이터 규칙 (스키마 고정)
-
-- 키 9개: `id, name, koreanName, category, abv, image, ingredients, description, recipe`
-- `ingredients`에는 **재료 이름만, 한글로** (용량은 `recipe` 문장에)
-- `category`는 `Whisky | Gin | Rum | Vodka | Liqueur`
-- `image`는 `assets/images/파일명.jpg` (API로 불러온 항목은 이미지 URL)
-
-## 알아둘 점
-
-- `abv`는 API에 없어서 재료 비율로 추정한 **근사치**입니다.
-- 국문명이 영문 그대로인 항목, 영어로 된 제조법은 팀에서 번역해 주세요.
-- 무료 테스트 키 `1`은 개발·교육용입니다. 공개 배포는 프리미엄 키가 필요할 수 있습니다.
-- 사이트 하단 등에 **데이터·이미지 출처: TheCocktailDB** 를 표시해 주세요. (UI 담당: 다정/도현)
+```text
+my-homebar/
+├── index.html          # 메인 UI, 주류 데이터, 상태 관리, Firebase 동기화 및 전체 로직
+├── style.css           # 전체 레이아웃, 다크모드, 카드 및 모달 디자인 스타일
+├── cocktaildb-api.js   # 외부 칵테일 데이터 연동 스크립트
+├── build_recipes.py    # 레시피 데이터 가공 스크립트
+├── assets/             # 아이콘 및 기타 리소스
+├── images/             # 주류 및 화면 이미지 리소스
+└── README.md           # 프로젝트 설명 문서
